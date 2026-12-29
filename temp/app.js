@@ -1,9 +1,9 @@
 import * as maplibregl from '../vendor/maplibre-gl.mjs'
-import * as racun from './racun.js?v=102'
-import {t, J} from './jezik.js?v=102'
-import {podaciOMjestu, crtajOpis, kostur, slika, znamenitosti} from './opis.js?v=102'
-import {vlakom, razmak} from './vlak.js?v=102'
-import {crtajSliku} from './slika.js?v=102'
+import * as racun from './racun.js?v=103'
+import {t, J} from './jezik.js?v=103'
+import {podaciOMjestu, crtajOpis, kostur, slika, znamenitosti} from './opis.js?v=103'
+import {vlakom, razmak} from './vlak.js?v=103'
+import {crtajSliku} from './slika.js?v=103'
 
 const $ = s => document.querySelector(s)
 const B = window.TEMA   // boje iz teme.js
@@ -383,14 +383,14 @@ function oPutovanju() {
   const p = gdje.put, s = p.stanice
   return vrh('trips', razdoblje(p) || t('Trip', 'Putovanje')) + `
   <input class="naslov" data-put="ime" value="${esc(p.ime || '')}" placeholder="${esc(imePuta(p))}" aria-label="${t('Trip name', 'Ime putovanja')}" maxlength="120">
-  <div class="tri put"><div><span class="oznaka">${t('Distance', 'Duljina')}</span><b id="ukupno">${s.length > 1 ? '…' : '0 km'}</b></div><div><span class="oznaka">${t('Stops', 'Stanice')}</span><b>${s.length}</b></div><div><span class="oznaka">${t('Countries', 'Države')}</span><b>${new Set(s.map(m => m.k)).size}</b></div></div>
+  ${s.length ? `<div class="tri put"><div><span class="oznaka">${t('Distance', 'Duljina')}</span><b id="ukupno">${s.length > 1 ? '…' : '0 km'}</b></div><div><span class="oznaka">${t('Stops', 'Stanice')}</span><b>${s.length}</b></div><div><span class="oznaka">${t('Countries', 'Države')}</span><b>${new Set(s.map(m => m.k)).size}</b></div></div>` : `<p class="pod" style="margin:14px 0 18px">${t('Add places in the order you visited them. Trains follow real railway lines, and you can switch each leg to car, plane or boat.', 'Dodaj mjesta redom kojim si ih obišao. Vlak ide po pravim prugama, a svaku dionicu možeš prebaciti na auto, avion ili brod.')}</p>`}
   <ol class="stanice">${s.map((m, i) => `${i ? `<li class="dionica" data-tip="${m.kako}"><label>${ikona[m.kako]}<select data-kako="${i}" aria-label="${t('How do you travel', 'Kako putuješ')}">${Object.entries(NACINI).map(([k, n]) => `<option value="${k}"${k === m.kako ? ' selected' : ''}>${n}</option>`).join('')}</select></label><span data-dionica="${i}">…</span>${m.kako === 'vlak' ? `<a class="veza" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=${s[i - 1].y},${s[i - 1].x}&destination=${m.y},${m.x}">${t('Timetable', 'Vozni red')}</a>` : ''}</li>` : ''}
     <li class="stanica"><i>${i + 1}</i><a href="${esc(veza({...m, puna: true}))}"><b>${esc(naziv(m))}</b><small>${zastava(m.k)} ${esc(drzava(m.k))}${je(m.id) ? ' · ' + t('Visited', 'Posjećeno') : ''}</small></a>${i ? `<button data-a="gore" data-i="${i}" aria-label="${t('Move up', 'Pomakni gore')}: ${esc(naziv(m))}">${ikona.gore}</button>` : ''}<button data-a="makniStanicu" data-i="${i}" aria-label="${t('Remove', 'Makni')}: ${esc(naziv(m))}">${ikona.makni}</button></li>`).join('')}</ol>
   <button class="cta" data-a="dodajStanicu">${ikona.plus}${s.length ? t('Add a stop', 'Dodaj stanicu') : t('Add the first stop', 'Dodaj prvu stanicu')}</button>
   ${s.length > 1 ? `<button class="drugi sirok" data-a="slikaPuta">${ikona.dijeli}${t('Share as a picture', 'Podijeli kao sliku')}</button>` : ''}
   ${s.some(m => !je(m.id)) ? `<button class="drugi sirok" data-a="svePosjeceno">${ikona.kvaka}${t('Mark all stops as visited', 'Označi sve stanice kao posjećene')}</button>` : ''}
-  <div class="datumi"><label class="polje"><span class="oznaka">${t('From', 'Od')}</span><input type="date" data-put="od" value="${esc(p.od || '')}"></label><label class="polje"><span class="oznaka">${t('To', 'Do')}</span><input type="date" data-put="do" value="${esc(p.do || '')}"></label></div>
-  <label class="polje"><span class="oznaka">${t('Story', 'Priča')}</span><textarea data-put="biljeska" maxlength="4000" placeholder="${t('What was this trip like?', 'Kakvo je bilo ovo putovanje?')}">${esc(p.biljeska || '')}</textarea></label>
+  ${s.length ? `<div class="datumi"><label class="polje"><span class="oznaka">${t('From', 'Od')}</span><input type="date" data-put="od" value="${esc(p.od || '')}"></label><label class="polje"><span class="oznaka">${t('To', 'Do')}</span><input type="date" data-put="do" value="${esc(p.do || '')}"></label></div>
+  <label class="polje"><span class="oznaka">${t('Story', 'Priča')}</span><textarea data-put="biljeska" maxlength="4000" placeholder="${t('What was this trip like?', 'Kakvo je bilo ovo putovanje?')}">${esc(p.biljeska || '')}</textarea></label>` : ''}
   <button class="opasno" data-a="obrisiPutovanje">${t('Delete trip', 'Obriši putovanje')}</button>${izvori()}`
 }
 
@@ -517,6 +517,7 @@ function oMjestu() {
   <h1>${esc(naziv(m))}</h1></div><p class="pod">${opis(m)}</p>
   ${radnje(m.id)}
   <button class="vise uputovanje" data-a="uPutovanje">${ikona.plus}${t('Add to a trip', 'Dodaj u putovanje')}</button>
+  ${putovanja().filter(p => p.stanice.some(s => s.id === m.id)).slice(0, 5).map(p => `<a class="uputu" href="#${p.id}">${ikona.vlak}<span>${t('Part of the trip', 'Dio putovanja')} <b>${esc(imePuta(p))}</b></span></a>`).join('')}
   ${je(m.id) ? `<div style="margin-top:22px"><p class="oznaka" id="ocj">${t('Your rating', 'Tvoja ocjena')}</p>
     <div class="zvjezdice" role="group" aria-labelledby="ocj">${[1, 2, 3, 4, 5].map(i => `<button data-a="ocjena" data-s="${i}" class="${i <= (o.ocjena || 0) ? 'puna' : ''}" aria-label="${t(`Rate ${i} out of 5`, `Ocjena ${i} od 5`)}" aria-pressed="${i === o.ocjena}">${ikona.zvijezda}</button>`).join('')}</div>
     <label class="polje"><span class="oznaka">${t('When', 'Kada')}</span><input type="date" data-p="datum" value="${esc(o.datum || '')}" max="${new Date().toLocaleDateString('sv')}"></label>
@@ -575,13 +576,16 @@ function izAdrese(k, id, xyn, ime) {
   try { return {id, k, x, y, n, gl: 0, ime: decodeURIComponent(ime).slice(0, 200), puna: true} } catch {}
 }
 // na mobitelu je kartica na početku spuštena, da karta bude u sredini ekrana
-const skupi = da => { if ($('#list').classList.toggle('mala', da)) $('#sadrzaj').scrollTop = 0; if (gdje.pogled === 'put' && okvirPuta) setTimeout(uklopiPut, 460, 900) }
+const skupi = da => { if ($('#list').classList.toggle('mala', da)) $('#sadrzaj').scrollTop = 0; if (gdje.pogled === 'put') setTimeout(() => okvirPuta && uklopiPut(900), 460) }
 const spusti = da => skupi(!!da && !racunalo.matches && !polozen.matches)
 async function otvori() {
   const adresa = location.hash, [k, id, xyn, ime] = adresa.slice(1).split('/')
   const ostani = sKarte
   sKarte = false
   const staro = gdje
+  // prazno putovanje se ne čuva kad ga napustiš
+  const p = staro.put
+  if (p && p.id !== k && oznake[p.id] && !p.stanice.length && !p.ime) { delete oznake[p.id]; spremi(p.id) }
   if ($('#trazilica').open) $('#trazilica').close()
   if (!k || !okviri[k]) {
     const put = oznake[k]?.id[0] === 'p' && oznake[k]
@@ -726,6 +730,8 @@ $('#sadrzaj').addEventListener('click', e => {
   const k = e.target.closest('a[data-kamo]')?.dataset.kamo
   if (k) setTimeout(() => { trazenaDrzava = ''; $('#sveDrzave').innerHTML = popisDrzava(); zbrojKontinenata(); $('#k' + k).scrollIntoView() }, 60)
 })
+// slika koja se ne učita ne smije ostaviti praznu rupu
+$('#sadrzaj').addEventListener('error', e => { if (e.target.tagName === 'IMG') { e.target.closest('.sa')?.classList.remove('sa'); (e.target.closest('.slika') || e.target).remove() } }, true)
 $('#sadrzaj').addEventListener('change', e => {
   if (e.target.dataset.kako) { gdje.put.stanice[e.target.dataset.kako].kako = e.target.value; spremi(gdje.put.id); crtajKarticu(true) }
 })
@@ -784,7 +790,12 @@ function otvoriTrazilicu() {
   $('#nadeno').innerHTML = ''
   $('#upit').focus()
 }
-const tezina = m => m.id[0] === 'c' ? 1e9 : m.n * (m.id[0] === 'v' ? 40 : 1)   // vrh od 2500 m vrijedi kao grad od 100.000
+// veća i bliža mjesta idu prva; blizina se mjeri od zadnje stanice ili od sredine karte. Vrh od 2500 m vrijedi kao grad od 50.000
+function tezina(m) {
+  if (m.id[0] === 'c') return 99
+  const z = zaPut?.stanice.at(-1), c = karta.getCenter()
+  return Math.log10(m.n * (m.id[0] === 'v' ? 20 : 1) + 1) - Math.min(razmak(z ? [z.x, z.y] : [c.lng, c.lat], [m.x, m.y]), 2000) / 1000
+}
 async function trazi() {
   const q = bezKvacica($('#upit').value.trim())
   if (q.length < 2) return $('#nadeno').innerHTML = ''
@@ -795,7 +806,7 @@ async function trazi() {
   const svi = new Map()
   // mjesta iz otvorene države idu prva među jednakima
   for (const r of [...zaPut ? [] : drzave, ...popis]) { const o = ocjena(r); if (o < 9 && !(svi.get(r.m.id)?.[0] <= o)) svi.set(r.m.id, [o - (r.m.k === gdje.k ? .5 : 0), r.m]) }
-  const r = [...svi.values()].sort((a, b) => a[0] - b[0] || tezina(b[1]) - tezina(a[1])).slice(0, 30)
+  const r = [...svi.values()].map(([o, m]) => [o, m, tezina(m)]).sort((a, b) => a[0] - b[0] || b[2] - a[2]).slice(0, 30)
   nadeni = new Map(r.map(([, m]) => [m.id, m]))
   $('#nadeno').innerHTML = r.map(([, m]) => red(m, true, true)).join('') || `<li class="pod" style="padding:16px 0">${t('No results. Check the spelling, or open the country and tap the place on the map.', 'Nema rezultata. Provjeri ime ili otvori državu i dodirni mjesto na karti.')}</li>`
 }
