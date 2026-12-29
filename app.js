@@ -1,7 +1,7 @@
 import * as maplibregl from './vendor/maplibre-gl.mjs'
 
 const $ = s => document.querySelector(s)
-const B = {main: '#896ede', accent: '#4fd8ff', light: '#c4b5f0', kopno: '#33245a', more: '#150c28', text: '#f1eeff', muted: '#aca3cc'}
+const B = window.TEMA   // boje iz teme.js
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`)
 const broj = n => n.toLocaleString('hr-HR')
 const imena = new Intl.DisplayNames('hr', {type: 'region'})
@@ -85,31 +85,31 @@ const karta = new maplibregl.Map({
     layers: [
       {id: 'more', type: 'background', paint: {'background-color': B.more}},
       {id: 'kopno', type: 'fill', source: 'svijet', paint: {'fill-color': B.kopno, 'fill-antialias': false}},
-      {id: 'reljef', type: 'hillshade', source: 'visina', paint: {'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 0, .35, 6, .5, 11, .4], 'hillshade-shadow-color': '#0d0620', 'hillshade-highlight-color': '#9d86dc', 'hillshade-accent-color': '#1c1036'}},
+      {id: 'reljef', type: 'hillshade', source: 'visina', paint: {'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 0, .35, 6, .5, 11, .4], 'hillshade-shadow-color': B.reljef[0], 'hillshade-highlight-color': B.reljef[1], 'hillshade-accent-color': B.reljef[2]}},
       {id: 'voda', type: 'fill', source: 'osm', 'source-layer': 'water', minzoom: 5, paint: {'fill-color': B.more}},
-      {id: 'rijeke', type: 'line', source: 'osm', 'source-layer': 'waterway', minzoom: 7, paint: {'line-color': '#241546', 'line-width': 1.2}},
-      {id: 'zelje', type: 'fill', source: 'svijet', paint: {'fill-color': B.main, 'fill-opacity': ['case', ['==', ['feature-state', 's'], 'zelim'], .3, 0]}},
-      {id: 'posjeceno', type: 'fill', source: 'svijet', paint: {'fill-color': B.main, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['==', ['feature-state', 's'], 'bio'], .72, 0], 5.5, ['case', ['==', ['feature-state', 's'], 'bio'], .28, 0], 8, ['case', ['==', ['feature-state', 's'], 'bio'], .12, 0]]}},
-      {id: 'prijelaz', type: 'fill', source: 'svijet', paint: {'fill-color': B.light, 'fill-opacity': ['case', ['boolean', ['feature-state', 'iznad'], false], .16, 0]}},
-      {id: 'ceste', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor']]], paint: {'line-color': '#5a4590', 'line-opacity': .7, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, ['match', ['get', 'class'], ['motorway', 'trunk'], .8, .2], 15, ['match', ['get', 'class'], ['motorway', 'trunk'], 6, ['primary', 'secondary'], 4, 2]]}},
-      {id: 'granice', type: 'line', source: 'svijet', maxzoom: 6, paint: {'line-color': '#8d79c4', 'line-opacity': .55, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .4, 5, 1]}},
-      {id: 'granice-osm', type: 'line', source: 'osm', 'source-layer': 'boundary', minzoom: 6, filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: {'line-color': '#8d79c4', 'line-opacity': .7, 'line-width': 1.2}},
-      {id: 'rub-sjaj', type: 'line', source: 'odabrana', paint: {'line-color': B.light, 'line-width': 14, 'line-blur': 14, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, .5, 10, 0]}},
-      {id: 'rub', type: 'line', source: 'odabrana', layout: {'line-join': 'round'}, paint: {'line-color': B.light, 'line-width': 1.6, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, .95, 10, 0]}},
+      {id: 'rijeke', type: 'line', source: 'osm', 'source-layer': 'waterway', minzoom: 7, paint: {'line-color': B.rijeka, 'line-width': 1.2}},
+      {id: 'zelje', type: 'fill', source: 'svijet', paint: {'fill-color': B.posjeceno, 'fill-opacity': ['case', ['==', ['feature-state', 's'], 'zelim'], .3, 0]}},
+      {id: 'posjeceno', type: 'fill', source: 'svijet', paint: {'fill-color': B.posjeceno, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['==', ['feature-state', 's'], 'bio'], B.pokrivenost[0], 0], 5.5, ['case', ['==', ['feature-state', 's'], 'bio'], B.pokrivenost[1], 0], 8, ['case', ['==', ['feature-state', 's'], 'bio'], .1, 0]]}},
+      {id: 'prijelaz', type: 'fill', source: 'svijet', paint: {'fill-color': B.linije, 'fill-opacity': ['case', ['boolean', ['feature-state', 'iznad'], false], .16, 0]}},
+      {id: 'ceste', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor']]], paint: {'line-color': B.cesta, 'line-opacity': .7, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, ['match', ['get', 'class'], ['motorway', 'trunk'], .8, .2], 15, ['match', ['get', 'class'], ['motorway', 'trunk'], 6, ['primary', 'secondary'], 4, 2]]}},
+      {id: 'granice', type: 'line', source: 'svijet', maxzoom: 6, paint: {'line-color': B.granica, 'line-opacity': .55, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .4, 5, 1]}},
+      {id: 'granice-osm', type: 'line', source: 'osm', 'source-layer': 'boundary', minzoom: 6, filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: {'line-color': B.granica, 'line-opacity': .7, 'line-width': 1.2}},
+      {id: 'rub-sjaj', type: 'line', source: 'odabrana', paint: {'line-color': B.linije, 'line-width': 14, 'line-blur': 14, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, .5, 10, 0]}},
+      {id: 'rub', type: 'line', source: 'odabrana', layout: {'line-join': 'round'}, paint: {'line-color': B.linije, 'line-width': 1.6, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, .95, 10, 0]}},
       // pruge: izdaleka Natural Earth, izbliza OpenStreetMap
-      {id: 'pruge', type: 'line', source: 'pruge', maxzoom: 8, paint: {'line-color': B.light, 'line-opacity': .85, 'line-width': 1.5}},
-      {id: 'pruge-prag', type: 'line', source: 'pruge', maxzoom: 8, paint: {'line-color': B.light, 'line-opacity': .8, 'line-width': 5, 'line-dasharray': [.25, 1.4]}},
-      {id: 'pruge-osm', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: zeljeznica, paint: {'line-color': B.light, 'line-opacity': .85, 'line-width': 1.6}},
-      {id: 'pruge-osm-prag', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: zeljeznica, paint: {'line-color': B.light, 'line-opacity': .8, 'line-width': 6, 'line-dasharray': [.25, 1.4]}},
-      {id: 'svjetla', type: 'circle', source: 'oznake', maxzoom: 9, paint: {'circle-color': ['match', ['get', 's'], 'bio', B.accent, B.light], 'circle-blur': 1, 'circle-opacity': .5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 7, 6, 16]}},
-      {id: 'tocke', type: 'circle', source: 'oznake', maxzoom: 5, paint: {'circle-color': ['match', ['get', 's'], 'bio', B.accent, B.light], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.8, 5, 3.5]}},
-      {id: 'sela', type: 'symbol', source: 'osm', 'source-layer': 'place', minzoom: 10.5, filter: ['in', ['get', 'class'], ['literal', ['village', 'suburb', 'hamlet']]], layout: {'text-field': hrIme, 'text-font': pismo, 'text-size': 11, 'text-padding': 8}, paint: {'text-color': '#9c91c2', 'text-halo-color': '#180d2e', 'text-halo-width': 1.2}},
-      {id: 'drzave', type: 'symbol', source: 'osm', 'source-layer': 'place', minzoom: 1.6, maxzoom: 6, filter: ['==', ['get', 'class'], 'country'], layout: {'text-field': hrIme, 'text-font': pismo, 'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 5, 14], 'text-max-width': 7, 'text-letter-spacing': .06, 'text-padding': 6, 'symbol-sort-key': ['get', 'rank']}, paint: {'text-color': '#ddd4f7', 'text-halo-color': 'rgba(24,13,46,.85)', 'text-halo-width': 1.4}},
+      {id: 'pruge', type: 'line', source: 'pruge', maxzoom: 8, paint: {'line-color': B.linije, 'line-opacity': .85, 'line-width': 1.5}},
+      {id: 'pruge-prag', type: 'line', source: 'pruge', maxzoom: 8, paint: {'line-color': B.linije, 'line-opacity': .8, 'line-width': 5, 'line-dasharray': [.25, 1.4]}},
+      {id: 'pruge-osm', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: zeljeznica, paint: {'line-color': B.linije, 'line-opacity': .85, 'line-width': 1.6}},
+      {id: 'pruge-osm-prag', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: zeljeznica, paint: {'line-color': B.linije, 'line-opacity': .8, 'line-width': 6, 'line-dasharray': [.25, 1.4]}},
+      {id: 'svjetla', type: 'circle', source: 'oznake', maxzoom: 9, paint: {'circle-color': ['match', ['get', 's'], 'bio', B.oznaka, B.linije], 'circle-blur': 1, 'circle-opacity': .5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 7, 6, 16]}},
+      {id: 'tocke', type: 'circle', source: 'oznake', maxzoom: 5, paint: {'circle-color': ['match', ['get', 's'], 'bio', B.oznaka, B.linije], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.8, 5, 3.5]}},
+      {id: 'sela', type: 'symbol', source: 'osm', 'source-layer': 'place', minzoom: 10.5, filter: ['in', ['get', 'class'], ['literal', ['village', 'suburb', 'hamlet']]], layout: {'text-field': hrIme, 'text-font': pismo, 'text-size': 11, 'text-padding': 8}, paint: {'text-color': B.selo, 'text-halo-color': B.obrub, 'text-halo-width': 1.2}},
+      {id: 'drzave', type: 'symbol', source: 'osm', 'source-layer': 'place', minzoom: 1.6, maxzoom: 6, filter: ['==', ['get', 'class'], 'country'], layout: {'text-field': hrIme, 'text-font': pismo, 'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 5, 14], 'text-max-width': 7, 'text-letter-spacing': .06, 'text-padding': 6, 'symbol-sort-key': ['get', 'rank']}, paint: {'text-color': B.slova, 'text-halo-color': B.obrub, 'text-halo-width': 1.4}},
       {id: 'mjesta', type: 'symbol', source: 'mjesta', layout: {
         'icon-image': ['concat', ['get', 't'], '-', ['get', 's']], 'icon-padding': 1,
         'text-field': ['step', ['zoom'], ['get', 'ime'], 9, ['case', ['==', ['get', 't'], 'v'], ['concat', ['get', 'ime'], '\n', ['get', 'n'], ' m'], ['get', 'ime']]],
         'text-font': pismo, 'text-size': ['case', ['==', ['get', 'gl'], 1], 15, 12.5], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .75, 'text-justify': 'auto', 'text-max-width': 8, 'text-padding': 3,
-        'symbol-sort-key': ['get', 'red']}, paint: {'text-color': ['match', ['get', 's'], 'bio', '#d9f6ff', B.text], 'text-halo-color': 'rgba(24,13,46,.9)', 'text-halo-width': 1.5}}
+        'symbol-sort-key': ['get', 'red']}, paint: {'text-color': ['match', ['get', 's'], 'bio', B.slovaBio, B.slova], 'text-halo-color': B.obrub, 'text-halo-width': 1.5}}
     ]
   }
 })
@@ -124,7 +124,7 @@ function ikonice() {
     c.translate(24, 24); c.lineWidth = 4; c.lineJoin = 'round'; f(c)
     karta.addImage(ime, c.getImageData(0, 0, 48, 48), {pixelRatio: 3})
   }
-  const boje = {ne: ['#1d1138', B.light], bio: [B.accent, '#0c1220'], zelim: [B.main, B.text]}
+  const boje = {ne: [B.tocka, B.linije], bio: [B.oznaka, B.naOznaci], zelim: [B.posjeceno, B.slova]}
   for (const [s, [ispuna, rub]] of Object.entries(boje)) {
     const boji = c => { c.fillStyle = ispuna; c.strokeStyle = rub; c.fill(); c.stroke() }
     crtaj('g-' + s, c => { c.beginPath(); c.arc(0, 0, s === 'ne' ? 9 : 12, 0, 7); boji(c) })
