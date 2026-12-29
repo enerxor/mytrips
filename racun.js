@@ -3,6 +3,16 @@ import {ispravna, spoji} from './spajanje.js'
 const URL_BAZE = 'https://sfoqtgzztpsujkfrusew.supabase.co', KLJUC = 'sb_publishable_fhA8c72PoJ1kdcCYUei2qQ_gUpouGEx'
 // Supabaseova ugrađena pošta šalje samo članovima tima; uključi kad se u Supabaseu postavi vlastiti SMTP
 const EMAIL = false
+// Prijava ide ravno na Google i natrag na ovu domenu, da Google ne pokazuje adresu Supabasea.
+// Adresa stranice mora biti u Google klijentu pod "Authorized redirect URIs".
+const GOOGLE = '383806855073-dsa66eakodnd30kfl0l0cj6pgud2gnlm.apps.googleusercontent.com'
+// povratak s Googlea stigne u #, pa ga treba maknuti prije nego što ga app.js pročita kao mjesto na karti
+const povrat = /^#(.*&)?(id_token|error)=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null
+const polazak = JSON.parse(sessionStorage['mytrips.google'] || '{}')
+if (povrat) {
+  delete sessionStorage['mytrips.google']
+  history.replaceState(null, '', location.pathname + (polazak.mjesto || ''))
+}
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`)
@@ -75,8 +85,13 @@ const greska = e => { console.error(e); app.javi(poruke[e?.code] || 'Nije uspjel
 
 const radnje = {
   async google() {
-    const {error} = await baza.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.origin + location.pathname}})
-    if (error) greska(error)
+    const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('')
+    const nonce = hex(crypto.getRandomValues(new Uint8Array(32)))
+    sessionStorage['mytrips.google'] = JSON.stringify({nonce, mjesto: location.hash})
+    location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+      client_id: GOOGLE, redirect_uri: location.origin + '/', response_type: 'id_token', scope: 'openid email profile',
+      nonce: hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce))), prompt: 'select_account'
+    })
   },
   drugi() { email = ''; crtaj() },
   async odjava() {
@@ -166,6 +181,10 @@ export async function pokreni(a) {
     // Supabase traži da se unutar ovog poziva ne čeka drugi poziv
     if (novi) setTimeout(uskladi, 0)
   })
+  if (povrat?.get('id_token') && polazak.nonce) {
+    const {error} = await baza.auth.signInWithIdToken({provider: 'google', token: povrat.get('id_token'), nonce: polazak.nonce})
+    if (error) greska(error); else app.javi('Prijava je uspjela.')
+  } else if (povrat && povrat.get('error') !== 'access_denied') greska(povrat.toString())
   document.addEventListener('visibilitychange', () => { if (korisnik) uskladi() })
   addEventListener('online', () => { if (korisnik) uskladi() })
 }

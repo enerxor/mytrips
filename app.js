@@ -1,5 +1,5 @@
 import * as maplibregl from './vendor/maplibre-gl.mjs'
-import * as racun from './racun.js?v=1'
+import * as racun from './racun.js?v=2'
 
 const $ = s => document.querySelector(s)
 const B = window.TEMA   // boje iz teme.js
