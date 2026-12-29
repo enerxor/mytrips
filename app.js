@@ -113,7 +113,7 @@ const karta = new maplibregl.Map({
       {id: 'ceste', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor']]], paint: {'line-color': B.cesta, 'line-opacity': .7, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, ['match', ['get', 'class'], ['motorway', 'trunk'], .8, .2], 15, ['match', ['get', 'class'], ['motorway', 'trunk'], 6, ['primary', 'secondary'], 4, 2]]}},
       {id: 'granice', type: 'line', source: 'svijet', maxzoom: 6, paint: {'line-color': B.granica, 'line-opacity': .55, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .4, 5, 1]}},
       {id: 'granice-osm', type: 'line', source: 'osm', 'source-layer': 'boundary', minzoom: 6, filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: {'line-color': B.granica, 'line-opacity': .7, 'line-width': 1.2}},
-      {id: 'rub-sjaj', type: 'line', source: 'odabrana', paint: {'line-color': B.linije, 'line-width': 14, 'line-blur': 14, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, .5, 10, 0]}},
+      {id: 'rub-sjaj', type: 'line', source: 'odabrana', paint: {'line-color': B.linije, 'line-width': 14, 'line-blur': 14, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, .12, 6.5, .5, 10, 0]}},
       {id: 'rub', type: 'line', source: 'odabrana', layout: {'line-join': 'round'}, paint: {'line-color': B.linije, 'line-width': 1.6, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, .95, 10, 0]}},
       // pruge: izdaleka Natural Earth, a od razine 10 OpenStreetMap, jer do nje njegove pločice imaju samo glavne pruge
       {id: 'pruge', type: 'line', source: 'pruge', maxzoom: 10, paint: {'line-color': B.linije, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .55, 8, 1], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1, 8, 2]}},
@@ -157,10 +157,11 @@ function ikonice() {
 
 const racunalo = matchMedia('(min-width:900px)')
 const polozen = matchMedia('(max-height:500px) and (max-width:899px)')
+let viri = 104   // koliko spuštene kartice ostane vidljivo: do kraja naslova
 function odmak() {
   const r = $('#list').getBoundingClientRect(), mala = $('#list').classList.contains('mala')
   if (racunalo.matches || polozen.matches) return {left: r.right + 24, right: 40, top: 80, bottom: 40}
-  return {left: 24, right: 24, top: 70, bottom: (mala ? 112 : $('#list').offsetHeight + 8) + 20}
+  return {left: 24, right: 24, top: 70, bottom: (mala ? viri + 8 : $('#list').offsetHeight + 8) + 20}
 }
 // fitBounds zbraja stari i novi odmak, pa se kadar države računa ovdje (Mercator)
 function kadar([z, j, i, s]) {
@@ -331,6 +332,9 @@ function crtajKarticu(mirno) {
   s.classList.toggle('mirno', !!mirno)
   s.innerHTML = gdje.m ? oMjestu() : gdje.k ? oDrzavi() : pocetna()
   if (!mirno) s.scrollTop = 0
+  const h = s.querySelector('h1')
+  viri = Math.round(h.offsetTop + h.offsetHeight + 14)
+  $('#list').style.setProperty('--viri', viri + 'px')
   if (gdje.k) dopuni(gdje.m || otvoreno())
 }
 // informacije i tuđi dojmovi stižu naknadno, kartica ih ne čeka
@@ -348,6 +352,8 @@ function izAdrese(k, id, xyn, ime) {
   if (!(Math.abs(x) <= 180 && Math.abs(y) <= 90 && n >= 0 && n < 1e9)) return
   try { return {id, k, x, y, n, gl: 0, ime: decodeURIComponent(ime).slice(0, 200), puna: true} } catch {}
 }
+// na mobitelu je kartica na početku spuštena, da karta bude u sredini ekrana
+const spusti = da => $('#list').classList.toggle('mala', da && !racunalo.matches && !polozen.matches)
 async function otvori() {
   const adresa = location.hash, [k, id, xyn, ime] = adresa.slice(1).split('/')
   const ostani = sKarte
@@ -357,7 +363,7 @@ async function otvori() {
   if (!k || !okviri[k]) {
     gdje = {}
     crtajKarticu()
-    $('#list').classList.remove('mala')
+    spusti(true)
     if (staro.k) crtajDrzavu()
     const cilj = {...kadar(EUROPA), padding: odmak()}
     if (prvi) karta.jumpTo(cilj); else karta.flyTo({...cilj, center: [karta.getCenter().lng, Math.max(-45, Math.min(cilj.center[1], karta.getCenter().lat))], duration: 1800})
@@ -369,7 +375,7 @@ async function otvori() {
     gdje = {k, d, id, m}
     if (staro.k !== k) { koliko = 30; kartica = 'g'; filtar = samo = '' }
     crtajKarticu()
-    $('#list').classList.remove('mala')
+    spusti(!m && staro.k !== k)
     if (staro.k !== k) crtajDrzavu(); else crtajMjesta()
     if (m) karta.flyTo({center: [m.x, m.y], zoom: Math.max(karta.getZoom(), m.id[0] === 'v' ? 10.5 : 9.5), padding: odmak(), duration: 1600})
     else {
@@ -467,7 +473,7 @@ $('#sadrzaj').addEventListener('input', e => {
     }
     if (e.cancelable) e.preventDefault()
     pomak = d
-    const dno = l.offsetHeight - 104
+    const dno = l.offsetHeight - viri
     l.style.transform = `translateY(${Math.max(0, Math.min(dno, (mala ? dno : 0) + d))}px)`
   }, {passive: false})
   const pusti = e => {

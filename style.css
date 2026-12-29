@@ -47,7 +47,7 @@ header>*{position:relative;pointer-events:auto}
 
 /* kartica: na mobitelu izlazi odozdo, na računalu stoji lijevo */
 .list{position:fixed;z-index:2;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:min(62vh,560px);max-height:min(62svh,560px);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;transition:transform .45s var(--klizi)}
-.list.mala{transform:translateY(calc(100% - 104px))}
+.list.mala{transform:translateY(calc(100% - var(--viri,104px)))}
 .list.mala #sadrzaj{overflow:hidden}
 .rucka{height:24px;flex:none;display:grid;place-items:center;touch-action:none;position:relative}
 .rucka::after{content:"";position:absolute;inset:0 0 -12px}
