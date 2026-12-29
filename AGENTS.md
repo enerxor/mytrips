@@ -4,6 +4,7 @@ Karta na kojoj korisnik označava gdje je bio. Bez frameworka i builda. Vlasniku
 Repozitorij je javan i GitHub Pages poslužuje sve iz njega: nikad ne spremaj ključeve, lozinke ni privatne adrese.
 
 - `app.js`: karta (MapLibre, globus), kartica, tražilica, oznake. Adresa `#SI/g3196359` određuje što je otvoreno.
+- Mjesta, vrhovi i pruge vide se tek kad je država otvorena i samo unutar nje (odluka vlasnika). Vrhovi imaju svoju boju (`slovaVrh`).
 - `jezik.js`: `t('English', 'Hrvatski')` za svaki natpis. Engleski je glavni, hrvatski po izboru (`localStorage.jezik`). Svaki novi tekst piši na oba jezika, i u `privatnost.html`.
 - `opis.js`: informacije i tuđi dojmovi (Wikipedija, Wikivoyage, Mangrove), učitavaju se kad se mjesto otvori.
 - `racun.js`: prijava i spremanje na račun (Supabase). Ključ u njemu je javan, a podatke štite pravila iz `izvor/baza.sql`. Google prijava ide ravno na Google i vraća se na ovu domenu, pa svaka nova adresa stranice mora biti i u Google klijentu (Authorized redirect URIs); za e-mail treba vlastiti SMTP pa `EMAIL = true`.

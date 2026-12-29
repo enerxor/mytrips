@@ -83,6 +83,7 @@ const pismo = ['Noto Sans Regular']
 const zeljeznica = ['all', ['==', ['get', 'class'], 'rail'], ['!', ['has', 'service']]]
 
 const SELA = ['in', ['get', 'class'], ['literal', ['village', 'suburb', 'hamlet']]]
+const STANICE = ['all', ['==', ['get', 'class'], 'railway'], ['==', ['get', 'subclass'], 'station']]
 const VRHOVI = ['all', ['in', ['get', 'class'], ['literal', ['peak', 'volcano']]], ['has', 'name']]
 
 const karta = new maplibregl.Map({
@@ -96,6 +97,7 @@ const karta = new maplibregl.Map({
       svijet: {type: 'geojson', data: svijet, promoteId: 'k', tolerance: .2, attribution: 'Natural Earth · <a href="https://www.geonames.org">GeoNames</a>'},
       odabrana: {type: 'geojson', data: prazno},
       pruge: {type: 'geojson', data: prazno},
+      prugeBlizu: {type: 'geojson', data: prazno},
       mjesta: {type: 'geojson', data: prazno},
       oznake: {type: 'geojson', data: prazno}
     },
@@ -116,21 +118,21 @@ const karta = new maplibregl.Map({
       // pruge: izdaleka Natural Earth, izbliza OpenStreetMap
       {id: 'pruge', type: 'line', source: 'pruge', maxzoom: 8, paint: {'line-color': B.linije, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .55, 8, 1], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1, 8, 2]}},
       {id: 'pruge-prag', type: 'line', source: 'pruge', maxzoom: 8, paint: {'line-color': B.linije, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .4, 8, 1], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 3.5, 8, 7], 'line-dasharray': [.25, 1.4]}},
-      {id: 'pruge-osm-rub', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: zeljeznica, paint: {'line-color': B.obrub, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 4, 15, 9]}},
-      {id: 'pruge-osm', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: zeljeznica, paint: {'line-color': B.linije, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2, 15, 4]}},
-      {id: 'pruge-osm-prag', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8, filter: zeljeznica, paint: {'line-color': B.linije, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 7, 15, 12], 'line-dasharray': [.25, 1.4]}},
+      {id: 'pruge-osm-rub', type: 'line', source: 'prugeBlizu', minzoom: 8, paint: {'line-color': B.obrub, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 4, 15, 9]}},
+      {id: 'pruge-osm', type: 'line', source: 'prugeBlizu', minzoom: 8, paint: {'line-color': B.linije, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2, 15, 4]}},
+      {id: 'pruge-osm-prag', type: 'line', source: 'prugeBlizu', minzoom: 8, paint: {'line-color': B.linije, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 7, 15, 12], 'line-dasharray': [.25, 1.4]}},
       {id: 'svjetla', type: 'circle', source: 'oznake', maxzoom: 9, paint: {'circle-color': ['match', ['get', 's'], 'bio', B.oznaka, B.linije], 'circle-blur': 1, 'circle-opacity': .5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 7, 6, 16]}},
       {id: 'tocke', type: 'circle', source: 'oznake', maxzoom: 5, paint: {'circle-color': ['match', ['get', 's'], 'bio', B.oznaka, B.linije], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.8, 5, 3.5]}},
-      {id: 'stanice', type: 'symbol', source: 'osm', 'source-layer': 'poi', minzoom: 12.5, filter: ['all', ['==', ['get', 'class'], 'railway'], ['==', ['get', 'subclass'], 'station']], layout: {'text-field': ['concat', '▪ ', osmIme], 'text-font': pismo, 'text-size': 11, 'text-padding': 6}, paint: {'text-color': B.linije, 'text-halo-color': B.obrub, 'text-halo-width': 1.5}},
+      {id: 'stanice', type: 'symbol', source: 'osm', 'source-layer': 'poi', minzoom: 12.5, filter: STANICE, layout: {'text-field': ['concat', '▪ ', osmIme], 'text-font': pismo, 'text-size': 11, 'text-padding': 6}, paint: {'text-color': B.linije, 'text-halo-color': B.obrub, 'text-halo-width': 1.5}},
       // manja mjesta i vrhovi iz OpenStreetMapa, mogu se dodirnuti kao i ostala
       {id: 'sela', type: 'symbol', source: 'osm', 'source-layer': 'place', minzoom: 10, filter: SELA, layout: {'icon-image': 'g-ne', 'icon-size': .65, 'text-field': osmIme, 'text-font': pismo, 'text-size': 11.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .6, 'text-justify': 'auto', 'text-max-width': 8, 'text-padding': 5}, paint: {'text-color': B.selo, 'text-halo-color': B.obrub, 'text-halo-width': 1.3}},
-      {id: 'vrhovi-osm', type: 'symbol', source: 'osm', 'source-layer': 'mountain_peak', minzoom: 9.5, filter: VRHOVI, layout: {'icon-image': 'v-ne', 'icon-size': .7, 'text-field': ['concat', osmIme, ['case', ['has', 'ele'], ['concat', '\n', ['get', 'ele'], ' m'], '']], 'text-font': pismo, 'text-size': 11.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .7, 'text-justify': 'auto', 'text-max-width': 8, 'text-padding': 4, 'symbol-sort-key': ['get', 'rank']}, paint: {'text-color': B.selo, 'text-halo-color': B.obrub, 'text-halo-width': 1.3}},
+      {id: 'vrhovi-osm', type: 'symbol', source: 'osm', 'source-layer': 'mountain_peak', minzoom: 9.5, filter: VRHOVI, layout: {'icon-image': 'v-ne', 'icon-size': .7, 'text-field': ['concat', osmIme, ['case', ['has', 'ele'], ['concat', '\n', ['get', 'ele'], ' m'], '']], 'text-font': pismo, 'text-size': 11.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .7, 'text-justify': 'auto', 'text-max-width': 8, 'text-padding': 4, 'symbol-sort-key': ['get', 'rank']}, paint: {'text-color': B.slovaVrh, 'text-halo-color': B.obrub, 'text-halo-width': 1.3}},
       {id: 'drzave', type: 'symbol', source: 'osm', 'source-layer': 'place', minzoom: 1.6, maxzoom: 6, filter: ['==', ['get', 'class'], 'country'], layout: {'text-field': osmIme, 'text-font': pismo, 'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 5, 14], 'text-max-width': 7, 'text-letter-spacing': .06, 'text-padding': 6, 'symbol-sort-key': ['get', 'rank']}, paint: {'text-color': B.slova, 'text-halo-color': B.obrub, 'text-halo-width': 1.4}},
       {id: 'mjesta', type: 'symbol', source: 'mjesta', layout: {
         'icon-image': ['concat', ['get', 't'], '-', ['get', 's']], 'icon-padding': 1, 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, .6, 9, 1], 'text-optional': true,
         'text-field': ['step', ['zoom'], ['get', 'ime'], 9, ['case', ['==', ['get', 't'], 'v'], ['concat', ['get', 'ime'], '\n', ['get', 'n'], ' m'], ['get', 'ime']]],
         'text-font': pismo, 'text-size': ['case', ['==', ['get', 'gl'], 1], 15, 12.5], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .75, 'text-justify': 'auto', 'text-max-width': 8, 'text-padding': 3,
-        'symbol-sort-key': ['get', 'red']}, paint: {'text-color': ['match', ['get', 's'], 'bio', B.slovaBio, B.slova], 'text-halo-color': B.obrub, 'text-halo-width': 1.5}}
+        'symbol-sort-key': ['get', 'red']}, paint: {'text-color': ['case', ['==', ['get', 's'], 'bio'], B.slovaBio, ['==', ['get', 't'], 'v'], B.slovaVrh, B.slova], 'text-halo-color': B.obrub, 'text-halo-width': 1.5}}
     ]
   }
 })
@@ -149,7 +151,7 @@ function ikonice() {
   for (const [s, [ispuna, rub]] of Object.entries(boje)) {
     const boji = c => { c.fillStyle = ispuna; c.strokeStyle = rub; c.fill(); c.stroke() }
     crtaj('g-' + s, c => { c.beginPath(); c.arc(0, 0, s === 'ne' ? 9 : 12, 0, 7); boji(c) })
-    crtaj('v-' + s, c => { c.beginPath(); c.moveTo(0, -15); c.lineTo(16, 12); c.lineTo(-16, 12); c.closePath(); boji(c) })
+    crtaj('v-' + s, c => { c.beginPath(); c.moveTo(0, -15); c.lineTo(16, 12); c.lineTo(-16, 12); c.closePath(); boji(c); if (s === 'ne') { c.fillStyle = B.slovaVrh; c.fill() } })
   }
 }
 
@@ -183,28 +185,39 @@ karta.on('move', sjaj)
 const slojevi = {g: true, v: true, z: true}
 const tocka = (m, dodatno) => ({type: 'Feature', geometry: {type: 'Point', coordinates: [m.x, m.y]}, properties: {id: m.id, k: m.k, ime: naziv(m), n: m.n, gl: m.gl || 0, t: m.id[0], s: oznake[m.id]?.stanje || 'ne', ...dodatno}})
 let gdje = {}          // {k, id, d}: otvorena država, mjesto i podaci države
-let blizu = {}         // države koje se vide izbliza: mjesta i pruge crtaju se i kad država nije otvorena
-
-async function ucitajBlizu() {
-  const kodovi = karta.getZoom() < 6 ? [] : [...new Set(karta.queryRenderedFeatures({layers: ['kopno']}).map(f => f.properties.k))].slice(0, 6)
-  const novo = Object.fromEntries((await Promise.all(kodovi.map(k => podaci(k).then(d => [k, d], () => null)))).filter(Boolean))
-  if (Object.keys(novo).sort().join() !== Object.keys(blizu).sort().join()) { blizu = novo; crtajDrzavu() }
-  if (samo === 'kadar' && gdje.k && !gdje.m) crtajPopis()
-  bezDuplih()
-}
 // mjesto koje već crta naš popis ne crta se još jednom iz OpenStreetMapa
 let dupli = ''
 function bezDuplih() {
-  if (karta.getZoom() < 9.5) return
+  if (!gdje.d || karta.getZoom() < 9.5) return
   const o = karta.getBounds(), imena = new Set()
-  for (const d of Object.values(prikazane())) for (const m of [...d.g, ...d.v]) if (o.contains([m.x, m.y])) { imena.add(m.ime); if (m.hr) imena.add(m.hr) }
+  for (const m of [...gdje.d.g, ...gdje.d.v]) if (o.contains([m.x, m.y])) { imena.add(m.ime); if (m.hr) imena.add(m.hr) }
   for (const m of Object.values(oznake)) if (m.x != null) imena.add(m.ime)
   const popis = [...imena], nije = ['all', ...['name', 'name:latin', 'name:en'].map(p => ['!', ['in', ['coalesce', ['get', p], ''], ['literal', popis]]])]
-  if (dupli === (dupli = popis.join())) return
-  karta.setFilter('sela', ['all', SELA, nije])
-  karta.setFilter('vrhovi-osm', ['all', VRHOVI, nije])
+  if (dupli === (dupli = gdje.k + popis.join())) return
+  const unutra = ['within', gdje.d.o]
+  karta.setFilter('stanice', ['all', STANICE, unutra])
+  karta.setFilter('sela', ['all', SELA, unutra, nije])
+  karta.setFilter('vrhovi-osm', ['all', VRHOVI, unutra, nije])
 }
-const prikazane = () => gdje.k ? {...blizu, [gdje.k]: gdje.d} : blizu
+// izbliza se crtaju točnije pruge iz OpenStreetMapa, ali samo dio unutar otvorene države
+let zadnjePruge = ''
+function prugeIzbliza() {
+  if (!gdje.d || !slojevi.z || karta.getZoom() < 8) return
+  const f = karta.querySourceFeatures('osm', {sourceLayer: 'transportation', filter: zeljeznica}), c = karta.getCenter()
+  if (zadnjePruge === (zadnjePruge = [gdje.k, c.lng, c.lat, karta.getZoom(), f.length].join())) return   // setData opet javi idle
+  const o = karta.getBounds(), {type, coordinates} = gdje.d.o
+  // treba samo rub u visini ekrana: zraka ide prema istoku
+  const rub = (type === 'Polygon' ? [coordinates] : coordinates).flat().flatMap(p => p.slice(1).map((b, i) => [p[i], b])).filter(([a, b]) => Math.max(a[1], b[1]) > o.getSouth() - .5 && Math.min(a[1], b[1]) < o.getNorth() + .5 && Math.max(a[0], b[0]) > o.getWest() - .5)
+  const unutra = ([x, y]) => rub.reduce((n, [a, b]) => a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] ? !n : n, false)
+  const uKadru = ([x, y]) => y > o.getSouth() - .5 && y < o.getNorth() + .5 && x > o.getWest() - .5 && x < o.getEast() + .5
+  const linije = []
+  for (const {geometry: g} of f) for (const l of g.type === 'LineString' ? [g.coordinates] : g.coordinates) {
+    let dio = []
+    for (const t of l) if (uKadru(t) && unutra(t)) dio.push(t); else { if (dio.length > 1) linije.push(dio); dio = [] }
+    if (dio.length > 1) linije.push(dio)
+  }
+  karta.getSource('prugeBlizu').setData({type: 'MultiLineString', coordinates: linije})
+}
 
 function osvjeziOznake() {
   if (!karta.getSource('oznake')) return
@@ -215,10 +228,10 @@ function osvjeziOznake() {
 function crtajMjesta() {
   // manji broj ima prednost: otvoreno mjesto, pa oznake, pa naizmjence veliki gradovi i poznati vrhovi
   const prednost = (m, i) => m.id === gdje.id ? -2 : oznake[m.id] ? -1 : m.gl ? 0 : i * (m.id[0] === 'v' ? 3 : 1) + 1
-  const popis = Object.values(prikazane()).flatMap(d => [...slojevi.g ? d.g : [], ...slojevi.v ? d.v : []].map((m, i) => tocka(m, {red: prednost(m, m.id[0] === 'v' && slojevi.g ? i - d.g.length : i)})))
+  const popis = gdje.d ? [...slojevi.g ? gdje.d.g : [], ...slojevi.v ? gdje.d.v : []].map((m, i) => tocka(m, {red: prednost(m, m.id[0] === 'v' && slojevi.g ? i - gdje.d.g.length : i)})) : []
   const ima = new Set(popis.map(f => f.properties.id))
-  // oznake iz drugih država i mjesta koja nisu u popisu ipak se vide
-  for (const o of Object.values(oznake)) if (o.x != null && !ima.has(o.id)) popis.push(tocka(o, {red: -1}))
+  // tvoje oznake kojih nema u popisu; dok je država otvorena, samo one iz nje
+  for (const o of Object.values(oznake)) if (o.x != null && !ima.has(o.id) && (!gdje.k || o.k === gdje.k)) popis.push(tocka(o, {red: -1}))
   karta.getSource('mjesta').setData({type: 'FeatureCollection', features: popis})
   karta.setLayerZoomRange('mjesta', gdje.d ? 0 : 5, 24)
   dupli = ''
@@ -226,12 +239,14 @@ function crtajMjesta() {
 }
 function crtajDrzavu() {
   karta.getSource('odabrana').setData(gdje.d?.o || prazno)
-  karta.getSource('pruge').setData({type: 'MultiLineString', coordinates: Object.values(prikazane()).flatMap(d => d.z)})
+  karta.getSource('pruge').setData({type: 'MultiLineString', coordinates: gdje.d?.z || []})
+  karta.getSource('prugeBlizu').setData(prazno)
+  karta.setLayerZoomRange('drzave', 1.6, gdje.k ? 6 : 9)
   crtajSlojeve()
   crtajMjesta()
 }
 function crtajSlojeve() {
-  for (const [l, s] of Object.entries({pruge: 'z', 'pruge-prag': 'z', 'pruge-osm-rub': 'z', 'pruge-osm': 'z', 'pruge-osm-prag': 'z', stanice: 'z', sela: 'g', 'vrhovi-osm': 'v'})) karta.setLayoutProperty(l, 'visibility', slojevi[s] ? 'visible' : 'none')
+  for (const [l, s] of Object.entries({pruge: 'z', 'pruge-prag': 'z', 'pruge-osm-rub': 'z', 'pruge-osm': 'z', 'pruge-osm-prag': 'z', stanice: 'z', sela: 'g', 'vrhovi-osm': 'v'})) karta.setLayoutProperty(l, 'visibility', slojevi[s] && gdje.k ? 'visible' : 'none')
 }
 
 /* ---------- kartica ---------- */
@@ -489,7 +504,7 @@ async function trazi() {
   // mjesta iz otvorene države idu prva među jednakima
   for (const r of [...drzave, ...popis]) { const o = ocjena(r); if (o < 9) svi.set(r.m.id, [o - (r.m.k === gdje.k ? .5 : 0), r.m]) }
   const r = [...svi.values()].sort((a, b) => a[0] - b[0]).slice(0, 30)
-  $('#nadeno').innerHTML = r.map(([, m]) => red(m, true, true)).join('') || `<li class="pod" style="padding:16px 0">${t('No results. Check the spelling, or zoom in on the map and tap the place.', 'Nema rezultata. Provjeri ime ili približi kartu i dodirni mjesto.')}</li>`
+  $('#nadeno').innerHTML = r.map(([, m]) => red(m, true, true)).join('') || `<li class="pod" style="padding:16px 0">${t('No results. Check the spelling, or open the country and tap the place on the map.', 'Nema rezultata. Provjeri ime ili otvori državu i dodirni mjesto na karti.')}</li>`
 }
 $('#upit').addEventListener('input', trazi)
 $('#trazilica form').addEventListener('submit', e => {
@@ -521,8 +536,8 @@ karta.once('load', () => {
   $('#karta').classList.add('spremna')
   // navod izvora vidi se na početku, a poslije je na dnu kartice pod Izvori
   setTimeout(() => $('.maplibregl-ctrl-attrib').classList.add('skriven'), 5000)
-  karta.on('moveend', ucitajBlizu)
-  ucitajBlizu()
+  karta.on('moveend', () => { bezDuplih(); if (samo === 'kadar' && gdje.k && !gdje.m) crtajPopis() })
+  karta.on('idle', prugeIzbliza)
 })
 setTimeout(() => $('#karta').classList.add('spremna'), 2500)
 racun.pokreni({
