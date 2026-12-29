@@ -257,7 +257,8 @@ function crtajMjesta() {
   const prednost = (m, i) => m.id === gdje.id ? -2 : oznake[m.id] ? -1 : m.gl ? 0 : i * (m.id[0] === 'v' ? 3 : 1) + 1
   const popis = gdje.d ? [...slojevi.g ? gdje.d.g : [], ...slojevi.v ? gdje.d.v : []].map((m, i) => tocka(m, {red: prednost(m, m.id[0] === 'v' && slojevi.g ? i - gdje.d.g.length : i)})) : []
   for (const m of gdje.znam || []) popis.push(tocka(m, {red: 2}))
-  const ima = new Set(popis.map(f => f.properties.id))
+  // stanice otvorenog putovanja imaju svoj broj i ime, pa se ne crtaju dvaput
+  const ima = new Set([...popis.map(f => f.properties.id), ...gdje.put?.stanice.map(s => s.id) || []])
   // tvoje oznake kojih nema u popisu; dok je država otvorena, samo one iz nje
   for (const o of Object.values(oznake)) if (o.x != null && !ima.has(o.id) && (!gdje.k || o.k === gdje.k)) popis.push(tocka(o, {red: -1}))
   karta.getSource('mjesta').setData({type: 'FeatureCollection', features: popis})
@@ -287,7 +288,7 @@ const zastava = k => String.fromCodePoint(...[...k].map(c => c.charCodeAt() + 12
 const opis = m => znam(m) ? t('Sight', 'Znamenitost') : m.id[0] === 'v' ? m.n ? `${broj(m.n)} m` : t('Peak', 'Vrh') : m.id[0] === 'c' ? t('Country', 'Država') : m.n ? t(`Population ${broj(m.n)}`, `${broj(m.n)} stanovnika`) : t('Settlement', 'Naselje')
 // puna adresa nosi i položaj i ime, za mjesta koja nisu u popisu države
 const veza = m => m.id[0] === 'c' ? `#${m.k}` : `#${m.k}/${m.id}` + (m.puna ? `/${m.x.toFixed(4)},${m.y.toFixed(4)},${m.n || 0}/${encodeURIComponent(m.ime)}` : '')
-const red = (m, uzDrzavu, bezKv) => `<li><a href="${esc(veza(m))}"${bezKv ? ` data-id="${m.id}"` : ''}><b>${m.id[0] === 'c' ? `<i class="zastava">${zastava(m.k)}</i>` : ''}${esc(naziv(m))}</b><small>${opis(m)}${uzDrzavu && m.id[0] !== 'c' ? ' · ' + esc(drzava(m.k)) : ''}</small></a>${bezKv ? '' : kvacica(m)}</li>`
+const red = (m, uzDrzavu, bezKv) => `<li><a href="${esc(veza(m))}"${bezKv ? ` data-id="${m.id}"` : ''}><b>${m.id[0] === 'c' ? `<i class="zastava">${zastava(m.k)}</i>` : ''}${esc(naziv(m))}</b>${m.id[0] === 'c' ? '' : `<small>${opis(m)}`}${uzDrzavu && m.id[0] !== 'c' ? ' · ' + esc(drzava(m.k)) : ''}${m.id[0] === 'c' ? '' : '</small>'}</a>${bezKv ? '' : kvacica(m)}</li>`
 const radnje = id => `<div class="radnje">
   <button class="cta ${je(id) ? 'da' : ''}" data-a="bio" aria-pressed="${je(id)}">${je(id) ? ikona.kvaka + t('Visited', 'Posjećeno') : t('Mark as visited', 'Označi posjećeno')}</button>
   <button class="drugi" data-a="zelim" aria-pressed="${je(id, 'zelim')}">${ikona.srce}${t('Want to go', 'Želim ići')}</button></div>`
@@ -315,8 +316,9 @@ for (const {geometry: g, properties: {k}} of svijet.features) plostina[k] = (g.t
 const svaPlostina = Object.values(plostina).reduce((a, b) => a + b, 0)
 const posto = x => (x * 100).toLocaleString(t('en-GB', 'hr-HR'), {maximumFractionDigits: x < .1 ? 1 : 0}) + ' %'
 
+const poRedu = s => Object.values(oznake).filter(o => o.stanje === s).sort((a, b) => b.kad - a.kad)
 function pocetna() {
-  const drzave = sve('c'), c = drzave.length, g = sve('g'), v = sve('v'), zadnje = Object.values(oznake).filter(o => o.id[0] !== 'p').sort((a, b) => b.kad - a.kad)
+  const drzave = sve('c'), c = drzave.length, g = sve('g'), v = sve('v'), zadnje = poRedu('bio'), zelje = poRedu('zelim')
   const kopno = drzave.reduce((s, o) => s + (plostina[o.k] || 0), 0) / svaPlostina, sva = [...g, ...v]
   const najvise = (popis, f) => popis.reduce((a, b) => !a || f(b) > f(a) ? b : a, null)
   const rekordi = [
@@ -332,8 +334,9 @@ function pocetna() {
     <p><b>${c ? t(`${c} of ${svihDrzava} countries and territories`, `${c} od ${svihDrzava} država i teritorija`) : t('Your map is waiting', 'Tvoja karta čeka')}</b><span>${c ? t(`${posto(kopno)} of the world’s land`, `${posto(kopno)} kopna na svijetu`) : t('Tick the countries you have been to. It takes a minute.', 'Označi države u kojima si već putovao. Traje minutu.')}</span></p></div>
   <div class="tri"><div><span class="oznaka">${t('Places', 'Mjesta')}</span><b>${g.length}</b></div><div><span class="oznaka">${t('Peaks', 'Vrhovi')}</span><b>${v.length}</b></div><div><span class="oznaka">${t('Trips', 'Putovanja')}</span><b>${putovanja().length}</b></div></div>
   <div class="radnje">${c ? `<button class="cta" data-a="trazi">${t('Add a place', 'Dodaj mjesto')}</button><button class="drugi" data-a="slika">${ikona.dijeli}${t('Share', 'Podijeli')}</button>` : `<a class="cta" href="#countries">${t('Tick countries', 'Označi države')}</a><button class="drugi" data-a="trazi">${t('Search', 'Traži')}</button>`}</div>
-  ${c ? `<h2>${t('Continents', 'Kontinenti')}</h2><div class="kontinenti">${Object.keys(KONT).map(k => [k, kontinenti[k].filter(d => je('c' + d)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<a href="#countries"><span>${KONT[k]}</span><small>${n} / ${kontinenti[k].length}</small><i style="--u:${n / kontinenti[k].length}"></i></a>`).join('')}</div>` : ''}
+  ${c ? `<h2>${t('Continents', 'Kontinenti')}</h2><div class="kontinenti">${Object.keys(KONT).map(k => [k, kontinenti[k].filter(d => je('c' + d)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<a href="#countries" data-kamo="${k}"><span>${KONT[k]}</span><small>${n} / ${kontinenti[k].length}</small><i style="--u:${n / kontinenti[k].length}"></i></a>`).join('')}</div>` : ''}
   ${rekordi.length ? `<h2>${t('Your records', 'Tvoji rekordi')}</h2><div class="rekordi">${rekordi.map(([n, m, f]) => `<a href="${esc(veza(m))}"><span class="oznaka">${n}</span><b>${esc(naziv(m))}</b><small>${esc(f(m))}</small></a>`).join('')}</div>` : ''}
+  ${zelje.length ? `<h2>${t('Want to go', 'Želim ići')}</h2><ul class="popis">${zelje.slice(0, 30).map(o => red(o, true, true)).join('')}</ul>` : ''}
   ${zadnje.length ? `<h2>${t('Recently added', 'Zadnje dodano')}</h2><ul class="popis">${zadnje.slice(0, 20).map(o => red(o, true)).join('')}</ul>` : ''}${izvori()}`
 }
 
@@ -342,7 +345,7 @@ function popisDrzava() {
   const q = bezKvacica(trazenaDrzava.trim()), abeceda = new Intl.Collator(J)
   const html = Object.entries(KONT).map(([kont, ime]) => {
     const l = kontinenti[kont].filter(k => !q || [drzava(k), engleski.of(k)].some(i => (' ' + bezKvacica(i)).includes(' ' + q))).sort((a, b) => abeceda.compare(drzava(a), drzava(b)))
-    return l.length ? `<section><h2>${ime}<small data-kont="${kont}"></small></h2><ul class="popis drzave">${l.map(k => red({id: 'c' + k, ime: drzava(k), k})).join('')}</ul></section>` : ''
+    return l.length ? `<section id="k${kont}"><h2>${ime}<small data-kont="${kont}"></small></h2><ul class="popis drzave">${l.map(k => red({id: 'c' + k, ime: drzava(k), k})).join('')}</ul></section>` : ''
   }).join('')
   return html || `<p class="pod" style="padding:16px 0">${t('No country by that name.', 'Nema države s tim imenom.')}</p>`
 }
@@ -379,10 +382,11 @@ function oPutovanju() {
   const p = gdje.put, s = p.stanice
   return vrh('trips', razdoblje(p) || t('Trip', 'Putovanje')) + `
   <input class="naslov" data-put="ime" value="${esc(p.ime || '')}" placeholder="${esc(imePuta(p))}" aria-label="${t('Trip name', 'Ime putovanja')}" maxlength="120">
-  <div class="tri"><div><span class="oznaka">${t('Distance', 'Duljina')}</span><b id="ukupno">${s.length > 1 ? '…' : '0 km'}</b></div><div><span class="oznaka">${t('Stops', 'Stanice')}</span><b>${s.length}</b></div><div><span class="oznaka">${t('Countries', 'Države')}</span><b>${new Set(s.map(m => m.k)).size}</b></div></div>
+  <div class="tri put"><div><span class="oznaka">${t('Distance', 'Duljina')}</span><b id="ukupno">${s.length > 1 ? '…' : '0 km'}</b></div><div><span class="oznaka">${t('Stops', 'Stanice')}</span><b>${s.length}</b></div><div><span class="oznaka">${t('Countries', 'Države')}</span><b>${new Set(s.map(m => m.k)).size}</b></div></div>
   <ol class="stanice">${s.map((m, i) => `${i ? `<li class="dionica" data-tip="${m.kako}"><label>${ikona[m.kako]}<select data-kako="${i}" aria-label="${t('How do you travel', 'Kako putuješ')}">${Object.entries(NACINI).map(([k, n]) => `<option value="${k}"${k === m.kako ? ' selected' : ''}>${n}</option>`).join('')}</select></label><span data-dionica="${i}">…</span>${m.kako === 'vlak' ? `<a class="veza" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=${s[i - 1].y},${s[i - 1].x}&destination=${m.y},${m.x}">${t('Timetable', 'Vozni red')}</a>` : ''}</li>` : ''}
     <li class="stanica"><i>${i + 1}</i><a href="${esc(veza({...m, puna: true}))}"><b>${esc(naziv(m))}</b><small>${zastava(m.k)} ${esc(drzava(m.k))}${je(m.id) ? ' · ' + t('Visited', 'Posjećeno') : ''}</small></a>${i ? `<button data-a="gore" data-i="${i}" aria-label="${t('Move up', 'Pomakni gore')}: ${esc(naziv(m))}">${ikona.gore}</button>` : ''}<button data-a="makniStanicu" data-i="${i}" aria-label="${t('Remove', 'Makni')}: ${esc(naziv(m))}">${ikona.makni}</button></li>`).join('')}</ol>
   <button class="cta" data-a="dodajStanicu">${ikona.plus}${s.length ? t('Add a stop', 'Dodaj stanicu') : t('Add the first stop', 'Dodaj prvu stanicu')}</button>
+  ${s.length > 1 ? `<button class="drugi sirok" data-a="slikaPuta">${ikona.dijeli}${t('Share as a picture', 'Podijeli kao sliku')}</button>` : ''}
   ${s.some(m => !je(m.id)) ? `<button class="drugi sirok" data-a="svePosjeceno">${ikona.kvaka}${t('Mark all stops as visited', 'Označi sve stanice kao posjećene')}</button>` : ''}
   <div class="datumi"><label class="polje"><span class="oznaka">${t('From', 'Od')}</span><input type="date" data-put="od" value="${esc(p.od || '')}"></label><label class="polje"><span class="oznaka">${t('To', 'Do')}</span><input type="date" data-put="do" value="${esc(p.do || '')}"></label></div>
   <label class="polje"><span class="oznaka">${t('Story', 'Priča')}</span><textarea data-put="biljeska" maxlength="4000" placeholder="${t('What was this trip like?', 'Kakvo je bilo ovo putovanje?')}">${esc(p.biljeska || '')}</textarea></label>
@@ -409,7 +413,8 @@ async function dionica(a, b) {
   if (b.kako === 'vlak') { const r = await vlakom(p, q); if (r) return {...r, tip: 'vlak'} }
   return {km: Math.round(razmak(p, q)), linija: luk(p, q), tip: b.kako === 'vlak' ? 'nema' : b.kako}
 }
-let zadnjiPut = ''
+let zadnjiPut = '', okvirPuta
+const uklopiPut = duration => karta.flyTo({...kadar(okvirPuta), padding: odmak(), duration})
 async function racunajPut() {
   const p = gdje.put, s = p.stanice
   let dijelovi
@@ -417,15 +422,16 @@ async function racunajPut() {
   if (gdje.put !== p || s !== p.stanice) return
   dijelovi.forEach((d, i) => {
     const e = document.querySelector(`[data-dionica="${i + 1}"]`)
-    if (e) e.textContent = d.tip === 'vlak' ? t(`about ${broj(d.km)} km by rail`, `oko ${broj(d.km)} km prugom`) : d.tip === 'nema' ? t('No railway found, straight line', 'Nema pruge, zračna linija') + ` ${broj(d.km)} km` : t(`${broj(d.km)} km straight line`, `${broj(d.km)} km zračno`)
+    if (e) e.textContent = d.tip === 'vlak' ? `≈ ${broj(d.km)} km` : d.tip === 'nema' ? t('No railway found, straight line', 'Nema pruge, zračna linija') + ` ${broj(d.km)} km` : `${broj(d.km)} km ` + t('straight line', 'zračno')
   })
   if ($('#ukupno')) $('#ukupno').textContent = `${broj(dijelovi.reduce((z, d) => z + d.km, 0))} km`
   crtajPut(dijelovi, s)
   // pogled se pomiče samo kad se promijene stanice
   const potpis = p.id + s.map(m => m.id).join()
   if (s.length && potpis !== zadnjiPut) {
-    const T = [...s.map(m => [m.x, m.y]), ...dijelovi.flatMap(d => d.linija)], X = T.map(q => q[0]), Y = T.map(q => q[1]), rub = .15
-    karta.flyTo({...kadar([Math.min(...X) - rub, Math.min(...Y) - rub, Math.max(...X) + rub, Math.max(...Y) + rub]), padding: odmak(), duration: 1600})
+    const T = [...s.map(m => [m.x, m.y]), ...dijelovi.flatMap(d => d.linija)], X = T.map(q => q[0]), Y = T.map(q => q[1]), rub = .15 + (Math.max(...X) - Math.min(...X)) * .18   // mjesta i za imena uz rub
+    okvirPuta = [Math.min(...X) - rub, Math.min(...Y) - rub, Math.max(...X) + rub, Math.max(...Y) + rub]
+    uklopiPut(1600)
   }
   zadnjiPut = potpis
 }
@@ -433,7 +439,8 @@ let voznja = 0
 function crtajPut(dijelovi, s = []) {
   cancelAnimationFrame(voznja)
   if (!karta.getSource('put')) return
-  if (!s.length) zadnjiPut = ''
+  crtajMjesta()
+  if (!s.length) { zadnjiPut = ''; okvirPuta = null }
   karta.getSource('put').setData({type: 'FeatureCollection', features: [
     ...dijelovi.map(d => ({type: 'Feature', geometry: {type: 'LineString', coordinates: d.linija}, properties: {tip: d.tip}})),
     ...s.map((m, i) => ({type: 'Feature', geometry: {type: 'Point', coordinates: [m.x, m.y]}, properties: {br: String(i + 1), ime: naziv(m)}}))]})
@@ -442,10 +449,11 @@ function crtajPut(dijelovi, s = []) {
   const cijeli = L.at(-1), izvor = karta.getSource('vozilo')
   izvor.setData(prazno)
   if (T.length < 2 || !cijeli) return
-  // točka putuje cijelom rutom, pa kratko stane na kraju
+  // točka tri puta prođe rutu pa nestane, da karta ne troši bateriju
   const trajanje = 5000 + 1500 * dijelovi.length, od = performance.now()
   let i = 0, prije = 0
   const korak = sad => {
+    if (sad - od > 3 * (trajanje + 1200)) return izvor.setData(prazno)
     voznja = requestAnimationFrame(korak)
     if (sad - prije < 33) return
     prije = sad
@@ -566,7 +574,8 @@ function izAdrese(k, id, xyn, ime) {
   try { return {id, k, x, y, n, gl: 0, ime: decodeURIComponent(ime).slice(0, 200), puna: true} } catch {}
 }
 // na mobitelu je kartica na početku spuštena, da karta bude u sredini ekrana
-const spusti = da => $('#list').classList.toggle('mala', da && !racunalo.matches && !polozen.matches)
+const skupi = da => { if ($('#list').classList.toggle('mala', da)) $('#sadrzaj').scrollTop = 0; if (gdje.pogled === 'put' && okvirPuta) setTimeout(uklopiPut, 460, 900) }
+const spusti = da => skupi(!!da && !racunalo.matches && !polozen.matches)
 async function otvori() {
   const adresa = location.hash, [k, id, xyn, ime] = adresa.slice(1).split('/')
   const ostani = sKarte
@@ -631,13 +640,13 @@ karta.on('click', e => {
     if (k) location.hash = z ? veza(z) : f.layer.id === 'mjesta' ? `${k}/${f.properties.id}` : veza(izOsm(f, k))
     return
   }
-  if (gdje.pogled === 'put') return $('#list').classList.add('mala')
+  if (gdje.pogled === 'put') return spusti(true)
   const k = kod(e.point)
   // granice država su grublje od obale, pa izbliza o moru odlučuje karta voda; jezero nije more
   const more = karta.queryRenderedFeatures(e.point, {layers: ['voda']}).some(v => v.properties.class === 'ocean') || (!k && karta.getZoom() < 5)
   if (gdje.k && more) { sKarte = true; location.hash = '' }
   else if (k && k !== gdje.k) { sKarte = true; location.hash = k }
-  else if (gdje.k && !racunalo.matches) $('#list').classList.add('mala')
+  else if (gdje.k) spusti(true)
 })
 let iznad
 if (matchMedia('(hover:hover)').matches) karta.on('mousemove', e => {
@@ -685,22 +694,36 @@ const radnja = {
   uPutovanje: () => {
     const l = putovanja()
     if (!l.length) return novoPutovanje(gdje.m)
-    $('#biraj ul').innerHTML = `<li><button data-a="uNovo"><b>${t('New trip', 'Novo putovanje')}</b></button></li>` + l.map(p => `<li><button data-a="uOvo" data-id="${p.id}">${skica(p.stanice)}<span><b>${esc(imePuta(p))}</b><small>${brojStanica(p.stanice.length)}</small></span></button></li>`).join('')
+    $('#biraj ul').innerHTML = `<li><button data-a="uNovo"><span class="skica">${ikona.plus}</span><b>${t('New trip', 'Novo putovanje')}</b></button></li>` + l.map(p => `<li><button data-a="uOvo" data-id="${p.id}">${skica(p.stanice)}<span><b>${esc(imePuta(p))}</b><small>${brojStanica(p.stanice.length)}</small></span></button></li>`).join('')
     $('#biraj h2').textContent = t('Add to a trip', 'Dodaj u putovanje')
     $('#biraj').showModal()
   },
   uNovo: () => { $('#biraj').close(); novoPutovanje(gdje.m) },
   uOvo: b => { $('#biraj').close(); dodajStanicu(oznake[b.dataset.id], gdje.m); location.hash = b.dataset.id },
-  slika: () => crtajSliku({svijet, okviri, oznake: Object.values(oznake), B, postoji: je, broj: {c: sve('c').length, g: sve('g').length, v: sve('v').length}, javi}),
-  visina: () => $('#list').classList.toggle('mala')
+  slika: () => {
+    const c = sve('c')
+    crtajSliku({svijet, okviri, B, javi, bio: k => je('c' + k), kutije: c.map(o => okviri[o.k]).filter(Boolean), mjesta: [...sve('g'), ...sve('v')],
+      naslov: [t('The whole world,', 'Cijeli svijet,'), t('my footprints', 'moji tragovi')], brojke: [[c.length, t('Countries', 'Države')], [sve('g').length, t('Places', 'Mjesta')], [sve('v').length, t('Peaks', 'Vrhovi')]],
+      popis: c.map(o => drzava(o.k)).sort(new Intl.Collator(J).compare)})
+  },
+  slikaPuta: async () => {
+    const p = gdje.put, s = p.stanice, dijelovi = await Promise.all(s.slice(1).map((m, i) => dionica(s[i], m))).catch(() => [])
+    crtajSliku({svijet, okviri, B, javi, bio: () => false, kutije: [], mjesta: s.map(m => ({...m, natpis: naziv(m)})), rute: dijelovi, naslov: [imePuta(p), razdoblje(p)],
+      brojke: [[broj(dijelovi.reduce((z, d) => z + d.km, 0)), t('Kilometres', 'Kilometara')], [s.length, t('Stops', 'Stanice')], [new Set(s.map(m => m.k)).size, t('Countries', 'Države')]], popis: s.map(naziv)})
+  },
+  visina: () => skupi()
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) radnja[b.dataset.a](b, e) })
 $('#sadrzaj').addEventListener('input', e => {
   if (e.target.id === 'filtar') { filtar = e.target.value; koliko = 30; return crtajPopis() }
-  if (e.target.id === 'nadiDrzavu') { trazenaDrzava = e.target.value; return $('#sveDrzave').innerHTML = popisDrzava() }
+  if (e.target.id === 'nadiDrzavu') { trazenaDrzava = e.target.value; return $('#sveDrzave').innerHTML = popisDrzava(), zbrojKontinenata() }
   if (e.target.dataset.put) { gdje.put[e.target.dataset.put] = e.target.value; return spremi(gdje.put.id) }
   const p = e.target.dataset.p
   if (p && oznake[gdje.m?.id]) { oznake[gdje.m.id][p] = e.target.value; spremi(gdje.m.id) }
+})
+$('#sadrzaj').addEventListener('click', e => {
+  const k = e.target.closest('a[data-kamo]')?.dataset.kamo
+  if (k) setTimeout(() => { trazenaDrzava = ''; $('#sveDrzave').innerHTML = popisDrzava(); zbrojKontinenata(); $('#k' + k).scrollIntoView() }, 60)
 })
 $('#sadrzaj').addEventListener('change', e => {
   if (e.target.dataset.kako) { gdje.put.stanice[e.target.dataset.kako].kako = e.target.value; spremi(gdje.put.id); crtajKarticu(true) }
@@ -731,7 +754,7 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
   const pusti = e => {
     if (vuce) {
       const brzo = Math.abs(pomak) / (e.timeStamp - prije) > .4
-      if (Math.abs(pomak) > (brzo ? 20 : 70)) l.classList.toggle('mala', pomak > 0)
+      if (Math.abs(pomak) > (brzo ? 20 : 70)) skupi(pomak > 0)
       l.style.transition = l.style.transform = ''
     }
     y0 = null; vuce = false
@@ -744,10 +767,14 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 /* ---------- tražilica ---------- */
 // data/t/ro.json: sva mjesta i vrhovi svijeta u kojima neka riječ počinje na "ro"
 const dijelovi = {}
-const dio = s => dijelovi[s] ??= json(`../data/t/${s}.json`).then(r => r.map(([vrsta, id, ime, k, x, y, n, hr, drugo]) => {
+// domaća imena većih gradova (Roma, Wien), jedna mala datoteka
+let domaca
+const dio = async s => (await Promise.all([dioSvijeta(s), domaca ??= json('../data/domaca.json').then(uRetke).catch(() => { domaca = null; return [] })])).flat()
+const uRetke = r => r.map(([vrsta, id, ime, k, x, y, n, hr, drugo]) => {
   const m = {id: vrsta + id, ime, k, x, y, n, gl: 0, puna: true, ...hr && {hr}}
   return {m, imena: [ime, hr, drugo].filter(Boolean).map(bezKvacica)}
-}), e => { if (e.message.endsWith(' 404')) return []; delete dijelovi[s]; throw e })
+})
+const dioSvijeta = s => dijelovi[s] ??= json(`../data/t/${s}.json`).then(uRetke, e => { if (e.message.endsWith(' 404')) return []; delete dijelovi[s]; throw e })
 const drzave = Object.keys(okviri).map(k => ({m: {id: 'c' + k, ime: drzava(k), k}, imena: [...new Set([drzava(k), engleski.of(k)])].map(bezKvacica)}))
 let zaPut = null, nadeni = new Map()   // zaPut: putovanje kojem se traži nova stanica
 function otvoriTrazilicu() {
@@ -756,6 +783,7 @@ function otvoriTrazilicu() {
   $('#nadeno').innerHTML = ''
   $('#upit').focus()
 }
+const tezina = m => m.id[0] === 'c' ? 1e9 : m.n * (m.id[0] === 'v' ? 40 : 1)   // vrh od 2500 m vrijedi kao grad od 100.000
 async function trazi() {
   const q = bezKvacica($('#upit').value.trim())
   if (q.length < 2) return $('#nadeno').innerHTML = ''
@@ -765,8 +793,8 @@ async function trazi() {
   const ocjena = r => Math.min(...r.imena.map(i => i === q ? 0 : i.startsWith(q) ? 1 : (' ' + i).includes(' ' + q) ? 2 : 9))
   const svi = new Map()
   // mjesta iz otvorene države idu prva među jednakima
-  for (const r of [...zaPut ? [] : drzave, ...popis]) { const o = ocjena(r); if (o < 9) svi.set(r.m.id, [o - (r.m.k === gdje.k ? .5 : 0), r.m]) }
-  const r = [...svi.values()].sort((a, b) => a[0] - b[0]).slice(0, 30)
+  for (const r of [...zaPut ? [] : drzave, ...popis]) { const o = ocjena(r); if (o < 9 && !(svi.get(r.m.id)?.[0] <= o)) svi.set(r.m.id, [o - (r.m.k === gdje.k ? .5 : 0), r.m]) }
+  const r = [...svi.values()].sort((a, b) => a[0] - b[0] || tezina(b[1]) - tezina(a[1])).slice(0, 30)
   nadeni = new Map(r.map(([, m]) => [m.id, m]))
   $('#nadeno').innerHTML = r.map(([, m]) => red(m, true, true)).join('') || `<li class="pod" style="padding:16px 0">${t('No results. Check the spelling, or open the country and tap the place on the map.', 'Nema rezultata. Provjeri ime ili otvori državu i dodirni mjesto na karti.')}</li>`
 }

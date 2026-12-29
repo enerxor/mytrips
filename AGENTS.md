@@ -17,3 +17,11 @@ Repozitorij je javan i GitHub Pages poslužuje sve iz njega: nikad ne spremaj kl
 - Push na `main` odmah objavljuje uživo. Prije rada `git pull`.
 - Navod izvora na početku karte, na dnu kartice i u `privatnost.html#izvori` mora ostati, traže ga licence.
 - Dizajn: boje iz `teme.js`, accent samo za glavni gumb, sitni nadnaslov i posjećena mjesta. Naslovi Caslon (ljubičasta: Palatino/Pagella) s kurzivom, ostalo Inter. Dodirne površine barem 44 px.
+
+## Probna velika verzija: `temp/`
+
+Vlasnik je pregledava na mytrips.cekistudio.com/temp/. Glavna stranica se zbog nje ne mijenja dok vlasnik ne kaže da može.
+- Svoji zapisi (`mytrips.temp`, `mytrips.temp.obrisane`); prvi put kopira `localStorage.mytrips` i nikad ne piše u njega. `PROBA = true` u `temp/racun.js` gasi prijavu i spremanje na račun.
+- `vlak.js`: ruta vlakom po `data/mreza.json` (izrađuje `izvor/mreza.py`); poslije promjene `node vlak.test.mjs`. `slika.js`: slika karte ili putovanja za dijeljenje. `data/domaca.json` (`izvor/domaca.py`): domaća imena gradova za tražilicu. `data/kontinenti.json`: države po kontinentima.
+- Putovanje je oznaka `p…` s poljem `stanice`; `kako` je način dolaska na stanicu (vlak, auto, avion, brod). Znamenitost je `g8` i 11 znamenki (broj članka na Wikipediji).
+- Selidba na glavnu adresu: prebaci datoteke, `../data/`, `../vendor/` i fontove vrati bez `../`, ključeve `mytrips.temp*` u `mytrips*`, `PROBA = false`, a u bazi prije toga proširi provjeru id-a na slovo `p` (`izvor/baza.sql`).

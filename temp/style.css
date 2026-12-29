@@ -213,6 +213,8 @@ noscript{position:fixed;inset:40% 20px auto;text-align:center}
 .rekordi small{color:var(--muted);font-size:.8125rem}
 
 .pretraga{width:100%;height:48px;border-radius:999px;border:1px solid var(--crta);background:var(--polje);padding:0 18px;margin-top:14px}
+#sveDrzave section{scroll-margin:0}
+.drzave a{min-height:52px}
 #sveDrzave h2{display:flex;justify-content:space-between;align-items:baseline;position:sticky;top:-4px;z-index:1;margin:18px calc(-1*var(--pad)) 0;padding:10px var(--pad) 8px;background:var(--panel)}
 .zastava{font-style:normal;margin-right:10px;font-family:"Apple Color Emoji","Noto Color Emoji",sans-serif}
 
@@ -234,15 +236,17 @@ noscript{position:fixed;inset:40% 20px auto;text-align:center}
 .dionica label{display:flex;align-items:center;gap:6px;color:var(--light)}
 .dionica svg{width:20px;height:20px}
 .dionica select{font:inherit;font-weight:550;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}.dionica option{background:var(--panel);color:var(--text)}
+.tri.put{grid-template-columns:1.45fr 1fr 1fr}
+.dionica .veza{font-size:.875rem;margin-left:auto}
 .sirok{width:100%;margin-top:8px}
-.datumi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.datumi input{min-width:0;-webkit-appearance:none;appearance:none}
+.datumi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.datumi label{min-width:0}.datumi input{min-width:0;-webkit-appearance:none;appearance:none}
 .uputovanje{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}
 
 /* slika preko vrha kartice mjesta */
 .heroj.sa{position:relative;margin:-28px calc(-1*var(--pad)) 0;padding:120px var(--pad) 0;isolation:isolate}
 .heroj.sa .slika{position:absolute;z-index:-1;inset:0;margin:0;border-radius:0;animation:pojava .7s both}
 .heroj.sa .slika img{height:100%}
-.heroj.sa .slika::after{content:"";position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--panel) 30%,transparent),color-mix(in srgb,var(--panel) 62%,transparent) 45%,var(--panel) 96%)}
+.heroj.sa .slika::after{content:"";position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--panel) 30%,transparent),color-mix(in srgb,var(--panel) 74%,transparent) 48%,var(--panel) 96%)}
 @keyframes pojava{from{opacity:0}}
 .traka{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:10px calc(-1*var(--pad)) 0;padding:0 var(--pad) 6px;scroll-padding:0 var(--pad);scrollbar-width:none}
 .traka::-webkit-scrollbar{display:none}
@@ -257,4 +261,4 @@ noscript{position:fixed;inset:40% 20px auto;text-align:center}
 .nizak h2{margin:4px 44px 10px 0}
 #slikaProzor{padding:14px}#slikaProzor img{display:block;margin:auto;max-width:100%;max-height:calc(100dvh - 130px);border-radius:18px}#slikaProzor .krug{background:color-mix(in srgb,var(--panel) 80%,transparent);right:22px;top:22px}
 @media(min-width:900px) and (hover:hover){.jezicci a:hover,.stanica button:hover{color:var(--text)}.rekordi a:hover{border-color:var(--light)}.traka{scrollbar-width:thin;scrollbar-color:var(--main) transparent}}
-@media(max-width:359px){.jezicci a{font-size:.875rem}.krugovi{width:76px;height:76px}}
+@media(max-width:359px){.dionica{padding-left:16px;column-gap:6px}.dionica label{gap:3px}.jezicci a{font-size:.875rem}.krugovi{width:76px;height:76px}}
