@@ -345,7 +345,7 @@ async function dopuni(m) {
 
 /* ---------- kretanje: adresa #SI/g3196359 određuje što je otvoreno ---------- */
 const EUROPA = [-10.5, 35.5, 30, 61]
-let prvi = true, sKarte = false   // sKarte: dodir na karti ne pomiče pogled ako je već bliže
+let prvi = true, sKarte = false   // sKarte: dodir na karti ne pomiče pogled ako je već bliže, a dodir na more nikad
 function izAdrese(k, id, xyn, ime) {
   if (!/^[gv]\d{1,12}$/.test(id) || !ime) return
   const [x, y, n] = xyn.split(',').map(Number)
@@ -366,7 +366,7 @@ async function otvori() {
     spusti(true)
     if (staro.k) crtajDrzavu()
     const cilj = {...kadar(EUROPA), padding: odmak()}
-    if (prvi) karta.jumpTo(cilj); else karta.flyTo({...cilj, center: [karta.getCenter().lng, Math.max(-45, Math.min(cilj.center[1], karta.getCenter().lat))], duration: 1800})
+    if (prvi) karta.jumpTo(cilj); else if (!ostani) karta.flyTo({...cilj, center: [karta.getCenter().lng, Math.max(-45, Math.min(cilj.center[1], karta.getCenter().lat))], duration: 1800})
   } else {
     let d
     try { d = await podaci(k) } catch { javi(t('Could not load the data. Check your connection and try again.', 'Podaci se nisu učitali. Provjeri internet i pokušaj ponovno.')); if (!staro.k) location.hash = ''; return }
@@ -412,7 +412,10 @@ karta.on('click', e => {
     return
   }
   const k = kod(e.point)
-  if (k && k !== gdje.k) { sKarte = true; location.hash = k }
+  // granice država su grublje od obale, pa izbliza o moru odlučuje karta voda; jezero nije more
+  const more = karta.queryRenderedFeatures(e.point, {layers: ['voda']}).some(v => v.properties.class === 'ocean') || (!k && karta.getZoom() < 5)
+  if (gdje.k && more) { sKarte = true; location.hash = '' }
+  else if (k && k !== gdje.k) { sKarte = true; location.hash = k }
   else if (gdje.k && !racunalo.matches) $('#list').classList.add('mala')
 })
 let iznad
