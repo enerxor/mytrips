@@ -1,9 +1,9 @@
 import * as maplibregl from '../vendor/maplibre-gl.mjs'
-import * as racun from './racun.js?v=101'
-import {t, J} from './jezik.js?v=101'
-import {podaciOMjestu, crtajOpis, kostur, slika, znamenitosti} from './opis.js?v=101'
-import {vlakom, razmak} from './vlak.js?v=101'
-import {crtajSliku} from './slika.js?v=101'
+import * as racun from './racun.js?v=102'
+import {t, J} from './jezik.js?v=102'
+import {podaciOMjestu, crtajOpis, kostur, slika, znamenitosti} from './opis.js?v=102'
+import {vlakom, razmak} from './vlak.js?v=102'
+import {crtajSliku} from './slika.js?v=102'
 
 const $ = s => document.querySelector(s)
 const B = window.TEMA   // boje iz teme.js
@@ -301,7 +301,7 @@ const mnozina = n => t(`${n} ${n === 1 ? 'place' : 'places'} visited`, `${n} ${n
 /* ---------- početna: pregled, države, putovanja ---------- */
 const KONT = {EU: t('Europe', 'Europa'), AS: t('Asia', 'Azija'), AF: t('Africa', 'Afrika'), NA: t('North America', 'Sjeverna Amerika'), SA: t('South America', 'Južna Amerika'), OC: t('Oceania', 'Oceanija'), AN: t('Antarctica', 'Antarktika')}
 const svihDrzava = Object.keys(okviri).length
-const putovanja = () => Object.values(oznake).filter(o => o.id[0] === 'p').sort((a, b) => (b.od || '').localeCompare(a.od || '') || b.kad - a.kad)
+const putovanja = () => Object.values(oznake).filter(o => o.id[0] === 'p').sort((a, b) => (b.od || b.do || '').localeCompare(a.od || a.do || '') || b.kad - a.kad)
 const datum = (d, o) => new Date(d + 'T12:00').toLocaleDateString(t('en-GB', 'hr-HR'), o || {day: 'numeric', month: 'short', year: 'numeric'})
 const razdoblje = p => p.od && p.do && p.do !== p.od ? `${datum(p.od, p.od.slice(0, 4) === p.do.slice(0, 4) ? {day: 'numeric', month: 'short'} : undefined)} – ${datum(p.do)}` : p.od || p.do ? datum(p.od || p.do) : ''
 const brojStanica = n => t(`${n} ${n === 1 ? 'stop' : 'stops'}`, `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'stanica' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'stanice' : 'stanica'}`)
@@ -369,12 +369,13 @@ function skica(s) {
   return `<svg class="skica" viewBox="0 0 64 64" aria-hidden="true"><polyline points="${T.map(p => p.join()).join(' ')}"/>${T.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</svg>`
 }
 const imePuta = p => p.ime || (p.stanice.length ? p.stanice.length > 1 ? `${naziv(p.stanice[0])} – ${naziv(p.stanice.at(-1))}` : naziv(p.stanice[0]) : t('New trip', 'Novo putovanje'))
+const godina = p => p && (p.od || p.do || '').slice(0, 4)
 function oPutovanjima() {
   const l = putovanja()
   return `<p class="eyebrow">${t('Trips', 'Putovanja')}</p><h1>${t('Every road <em>has a story</em>', 'Svaki put <em>ima priču</em>')}</h1>${jezicci()}
   ${l.length ? '' : `<p class="pod">${t('String places together and see the route on the map, with real railway lines between them.', 'Poveži mjesta i vidi rutu na karti, po pravim prugama između njih.')}</p>`}
   <button class="cta" data-a="novoPutovanje" style="margin:18px 0 8px">${ikona.plus}${t('New trip', 'Novo putovanje')}</button>
-  <ul class="popis putovanja">${l.map(p => `<li><a href="#${p.id}">${skica(p.stanice)}<span><b>${esc(imePuta(p))}</b><small>${[razdoblje(p), brojStanica(p.stanice.length)].filter(Boolean).join(' · ')}</small></span></a></li>`).join('')}</ul>${izvori()}`
+  <ul class="popis putovanja">${l.map((p, i) => `${godina(p) !== godina(l[i - 1]) ? `<li class="godina"><h2>${godina(p) || t('No date', 'Bez datuma')}</h2></li>` : ''}<li><a href="#${p.id}">${skica(p.stanice)}<span><b>${esc(imePuta(p))}</b><small>${[razdoblje(p), brojStanica(p.stanice.length)].filter(Boolean).join(' · ')}</small></span></a></li>`).join('')}</ul>${izvori()}`
 }
 
 const NACINI = {vlak: t('Train', 'Vlak'), auto: t('Car or bus', 'Auto ili bus'), avion: t('Plane', 'Avion'), brod: t('Boat', 'Brod')}
@@ -807,7 +808,15 @@ $('#trazilica form').addEventListener('submit', e => {
 $('#trazilica').addEventListener('close', () => { zaPut = null })
 $('#trazilica').addEventListener('click', e => {
   const a = e.target.closest('a[data-id]')
-  if (a && zaPut) { e.preventDefault(); dodajStanicu(zaPut, nadeni.get(a.dataset.id)) }
+  if (a && zaPut) {
+    // prozor ostaje otvoren, da se stanice dodaju jedna za drugom
+    e.preventDefault()
+    const m = nadeni.get(a.dataset.id)
+    dodajStanicu(zaPut, m)
+    $('#upit').value = ''
+    $('#nadeno').innerHTML = `<li class="dodano" role="status">${ikona.kvaka}<span><b>${esc(naziv(m))}</b><small>${t('Added. Search for the next stop or close.', 'Dodano. Traži sljedeću stanicu ili zatvori.')}</small></span></li>`
+    return $('#upit').focus()
+  }
   if (e.target === e.currentTarget || e.target.closest('a')) $('#trazilica').close()
 })
 
