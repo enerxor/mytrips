@@ -115,12 +115,12 @@ const karta = new maplibregl.Map({
       {id: 'granice-osm', type: 'line', source: 'osm', 'source-layer': 'boundary', minzoom: 6, filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: {'line-color': B.granica, 'line-opacity': .7, 'line-width': 1.2}},
       {id: 'rub-sjaj', type: 'line', source: 'odabrana', paint: {'line-color': B.linije, 'line-width': 14, 'line-blur': 14, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, .5, 10, 0]}},
       {id: 'rub', type: 'line', source: 'odabrana', layout: {'line-join': 'round'}, paint: {'line-color': B.linije, 'line-width': 1.6, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, .95, 10, 0]}},
-      // pruge: izdaleka Natural Earth, izbliza OpenStreetMap
-      {id: 'pruge', type: 'line', source: 'pruge', maxzoom: 8, paint: {'line-color': B.linije, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .55, 8, 1], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1, 8, 2]}},
-      {id: 'pruge-prag', type: 'line', source: 'pruge', maxzoom: 8, paint: {'line-color': B.linije, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .4, 8, 1], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 3.5, 8, 7], 'line-dasharray': [.25, 1.4]}},
-      {id: 'pruge-osm-rub', type: 'line', source: 'prugeBlizu', minzoom: 8, paint: {'line-color': B.obrub, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 4, 15, 9]}},
-      {id: 'pruge-osm', type: 'line', source: 'prugeBlizu', minzoom: 8, paint: {'line-color': B.linije, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2, 15, 4]}},
-      {id: 'pruge-osm-prag', type: 'line', source: 'prugeBlizu', minzoom: 8, paint: {'line-color': B.linije, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 7, 15, 12], 'line-dasharray': [.25, 1.4]}},
+      // pruge: izdaleka Natural Earth, a od razine 10 OpenStreetMap, jer do nje njegove pločice imaju samo glavne pruge
+      {id: 'pruge', type: 'line', source: 'pruge', maxzoom: 10, paint: {'line-color': B.linije, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .55, 8, 1], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1, 8, 2]}},
+      {id: 'pruge-prag', type: 'line', source: 'pruge', maxzoom: 10, paint: {'line-color': B.linije, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .4, 8, 1], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 3.5, 8, 7], 'line-dasharray': [.25, 1.4]}},
+      {id: 'pruge-osm-rub', type: 'line', source: 'prugeBlizu', minzoom: 10, paint: {'line-color': B.obrub, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 4, 15, 9]}},
+      {id: 'pruge-osm', type: 'line', source: 'prugeBlizu', minzoom: 10, paint: {'line-color': B.linije, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2, 15, 4]}},
+      {id: 'pruge-osm-prag', type: 'line', source: 'prugeBlizu', minzoom: 10, paint: {'line-color': B.linije, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 7, 15, 12], 'line-dasharray': [.25, 1.4]}},
       {id: 'svjetla', type: 'circle', source: 'oznake', maxzoom: 9, paint: {'circle-color': ['match', ['get', 's'], 'bio', B.oznaka, B.linije], 'circle-blur': 1, 'circle-opacity': .5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 7, 6, 16]}},
       {id: 'tocke', type: 'circle', source: 'oznake', maxzoom: 5, paint: {'circle-color': ['match', ['get', 's'], 'bio', B.oznaka, B.linije], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.8, 5, 3.5]}},
       {id: 'stanice', type: 'symbol', source: 'osm', 'source-layer': 'poi', minzoom: 12.5, filter: STANICE, layout: {'text-field': ['concat', '▪ ', osmIme], 'text-font': pismo, 'text-size': 11, 'text-padding': 6}, paint: {'text-color': B.linije, 'text-halo-color': B.obrub, 'text-halo-width': 1.5}},
@@ -202,7 +202,7 @@ function bezDuplih() {
 // izbliza se crtaju točnije pruge iz OpenStreetMapa, ali samo dio unutar otvorene države
 let zadnjePruge = ''
 function prugeIzbliza() {
-  if (!gdje.d || !slojevi.z || karta.getZoom() < 8) return
+  if (!gdje.d || !slojevi.z || karta.getZoom() < 10) return
   const f = karta.querySourceFeatures('osm', {sourceLayer: 'transportation', filter: zeljeznica}), c = karta.getCenter()
   if (zadnjePruge === (zadnjePruge = [gdje.k, c.lng, c.lat, karta.getZoom(), f.length].join())) return   // setData opet javi idle
   const o = karta.getBounds(), {type, coordinates} = gdje.d.o
@@ -217,6 +217,7 @@ function prugeIzbliza() {
     if (dio.length > 1) linije.push(dio)
   }
   karta.getSource('prugeBlizu').setData({type: 'MultiLineString', coordinates: linije})
+  for (const l of ['pruge', 'pruge-prag']) karta.setLayerZoomRange(l, 0, 10)
 }
 
 function osvjeziOznake() {
@@ -241,6 +242,9 @@ function crtajDrzavu() {
   karta.getSource('odabrana').setData(gdje.d?.o || prazno)
   karta.getSource('pruge').setData({type: 'MultiLineString', coordinates: gdje.d?.z || []})
   karta.getSource('prugeBlizu').setData(prazno)
+  zadnjePruge = ''
+  // grublje pruge ostaju dok se točnije ne nacrtaju
+  for (const l of ['pruge', 'pruge-prag']) karta.setLayerZoomRange(l, 0, 24)
   karta.setLayerZoomRange('drzave', 1.6, gdje.k ? 6 : 9)
   crtajSlojeve()
   crtajMjesta()
@@ -538,6 +542,9 @@ karta.once('load', () => {
   setTimeout(() => $('.maplibregl-ctrl-attrib').classList.add('skriven'), 5000)
   karta.on('moveend', () => { bezDuplih(); if (samo === 'kadar' && gdje.k && !gdje.m) crtajPopis() })
   karta.on('idle', prugeIzbliza)
+  // dok se karta učitava pruge se dopunjuju odmah, ne tek na kraju
+  let cekaPruge
+  karta.on('sourcedata', e => { if (e.sourceId === 'osm' && e.tile) cekaPruge ??= setTimeout(() => { cekaPruge = null; prugeIzbliza() }, 250) })
 })
 setTimeout(() => $('#karta').classList.add('spremna'), 2500)
 racun.pokreni({
