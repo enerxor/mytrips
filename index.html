@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mytrips | Tvoja karta putovanja</title>
+<meta name="description" content="Označi države, gradove i vrhove koje si posjetio ili posjetila i gledaj kako ti se karta svijeta puni.">
+<meta name="theme-color" content="#0b0614">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23361968'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z' fill='%23c4b5f0'/%3E%3Ccircle cx='16' cy='13' r='2.6' fill='%23361968'/%3E%3C/svg%3E">
+<link rel="preload" href="pagella-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/maplibre-gl.mjs">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="zvijezde" aria-hidden="true"></div>
+<div class="sjaj" aria-hidden="true"></div>
+<div id="karta"></div>
+
+<header>
+  <a class="brand" href="#">Mytrips</a>
+  <button class="krug staklo" data-a="trazi" aria-label="Traži mjesto"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+</header>
+
+<main class="list staklo" id="list" tabindex="-1">
+  <button class="rucka" data-a="visina" aria-label="Smanji ili povećaj karticu"><i></i></button>
+  <div id="sadrzaj"></div>
+</main>
+
+<dialog id="trazilica" class="staklo" aria-label="Traži mjesto">
+  <form method="dialog">
+    <input id="upit" type="search" placeholder="Grad, vrh ili država" autocomplete="off" enterkeyhint="search" aria-label="Grad, vrh ili država">
+    <button class="krug" aria-label="Zatvori"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </form>
+  <ul id="nadeno" class="popis"></ul>
+</dialog>
+
+<p id="poruka" role="status"></p>
+<noscript>Za kartu treba uključiti JavaScript.</noscript>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
