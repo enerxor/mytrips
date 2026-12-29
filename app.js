@@ -11,6 +11,8 @@ const ikona = {
   kvaka: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   srce: '<svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z"/></svg>',
   natrag: '<svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg>',
+  sunce: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>',
+  mjesec: '<svg viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>',
   zvijezda: '<svg viewBox="0 0 24 24"><path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>'
 }
 
@@ -346,6 +348,11 @@ const radnja = {
   kartica: b => { kartica = b.dataset.s; koliko = 30; b.parentNode.className = 'izbor ' + kartica; crtajKarticu(true) },
   vise: () => { koliko += 60; crtajKarticu(true) },
   ocjena: b => { const o = oznake[gdje.m.id], n = +b.dataset.s; o.ocjena = o.ocjena === n ? 0 : n; spremi(); crtajKarticu(true) },
+  tema: () => {
+    // boje karte se zadaju pri izradi, pa se stranica ponovno učita na istom mjestu
+    try { localStorage.izgled = B.svijetla ? 'sumrak' : 'fjord' } catch { return javi('Preglednik ne dopušta spremanje teme.') }
+    if (location.search) location.replace(location.pathname + location.hash); else location.reload()
+  },
   visina: (b, e) => e.detail || $('#list').classList.toggle('mala')
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) radnja[b.dataset.a](b, e) })
@@ -398,6 +405,8 @@ $('#trazilica').addEventListener('click', e => {
 })
 
 /* ---------- početak ---------- */
+$('#tema').innerHTML = B.svijetla ? ikona.mjesec : ikona.sunce
+$('#tema').ariaLabel = $('#tema').title = B.svijetla ? 'Tamna tema: Sumrak' : 'Svijetla tema: Fjord'
 crtajKarticu()
 karta.once('style.load', () => { ikonice(); osvjeziOznake(); crtajPruge(); otvori(); sjaj() })
 karta.once('load', () => {

@@ -40,6 +40,7 @@ header{position:fixed;z-index:2;inset:0 0 auto;display:flex;justify-content:spac
 header::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gradient(color-mix(in srgb,var(--bg) 75%,transparent),transparent)}
 header>*{position:relative;pointer-events:auto}
 .brand{font-size:.75rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;min-height:44px;display:flex;align-items:center;text-shadow:0 1px 8px var(--bg)}
+.gumbi{display:flex;gap:8px}
 .krug{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .15s}
 .krug:active{transform:scale(.92)}
 
