@@ -1,5 +1,6 @@
 // Prijava i spremanje na račun (Supabase). Ključ je javan; podatke štite pravila u bazi (izvor/baza.sql).
-import {ispravna, spoji} from './spajanje.js'
+import {ispravna, spoji} from './spajanje.js?v=2'
+import {t} from './jezik.js?v=1'
 const URL_BAZE = 'https://sfoqtgzztpsujkfrusew.supabase.co', KLJUC = 'sb_publishable_fhA8c72PoJ1kdcCYUei2qQ_gUpouGEx'
 // Supabaseova ugrađena pošta šalje samo članovima tima; uključi kad se u Supabaseu postavi vlastiti SMTP
 const EMAIL = false
@@ -18,7 +19,7 @@ const $ = s => document.querySelector(s)
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`)
 const google = '<svg viewBox="0 0 24 24" class="g"><path fill="#4285F4" d="M22.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-2 3.3-4.8 3.3-7.9z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.3 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>'
 
-let app, baza, korisnik = null, stanje = '', email = '', nacini = {}
+let app, baza, korisnik = null, stanje = '', spremljeno = false, email = '', nacini = {}
 let red = Promise.resolve(), tajmer
 
 export function promjena() {
@@ -31,7 +32,8 @@ function uskladi() { return red = red.then(uskladiSad) }
 async function uskladiSad() {
   const tko = korisnik
   if (!tko) return
-  prikaziStanje('Spremam…')
+  spremljeno = false
+  prikaziStanje(t('Saving…', 'Spremam…'))
   try {
     const redovi = []
     for (let od = 0; ; od += 1000) {
@@ -54,34 +56,35 @@ async function uskladiSad() {
       const {error} = await baza.from('oznake').upsert(slanje.slice(i, i + 500).map(r => ({...r, korisnik: tko.id})))
       if (error) throw error
     }
-    prikaziStanje('Sve je spremljeno na tvoj račun.')
+    spremljeno = true
+    prikaziStanje(t('Everything is saved to your account.', 'Sve je spremljeno na tvoj račun.'))
   } catch (e) {
     console.error(e)
-    prikaziStanje('Nije spremljeno na račun. Oznake su sačuvane u ovom pregledniku i pokušat ću opet.')
+    prikaziStanje(t('Not saved to your account yet. Your marks are kept in this browser and saving will be tried again.', 'Nije spremljeno na račun. Oznake su sačuvane u ovom pregledniku i pokušat ću opet.'))
   }
 }
-function prikaziStanje(t) { stanje = t; const p = $('#spremljeno'); if (p) p.textContent = t }
+function prikaziStanje(tekst) { stanje = tekst; const p = $('#spremljeno'); if (p) p.textContent = tekst }
 
 function crtaj() {
   $('#racun').classList.toggle('prijavljen', !!korisnik)
-  $('#racun').ariaLabel = korisnik ? 'Tvoj račun' : 'Prijava'
-  const podaci = `<h2>Tvoji podaci</h2><div class="stupac"><button class="drugi" data-r="preuzmi">Preuzmi kopiju</button><label class="drugi"><input type="file" accept="application/json,.json" data-r="vrati">Vrati iz kopije</label></div>`
-  $('#racunSadrzaj').innerHTML = korisnik ? `<p class="eyebrow">Tvoj račun</p><h1>${korisnik.user_metadata?.name ? esc(korisnik.user_metadata.name) : 'Prijava je <em>uspjela</em>'}</h1>
+  $('#racun').ariaLabel = korisnik ? t('Your account', 'Tvoj račun') : t('Sign in', 'Prijava')
+  const podaci = `<h2>${t('Your data', 'Tvoji podaci')}</h2><div class="stupac"><button class="drugi" data-r="preuzmi">${t('Download a copy', 'Preuzmi kopiju')}</button><label class="drugi"><input type="file" accept="application/json,.json" data-r="vrati">${t('Restore a copy', 'Vrati iz kopije')}</label></div>`
+  $('#racunSadrzaj').innerHTML = korisnik ? `<p class="eyebrow">${t('Your account', 'Tvoj račun')}</p><h1>${korisnik.user_metadata?.name ? esc(korisnik.user_metadata.name) : t('You are <em>signed in</em>', 'Prijava je <em>uspjela</em>')}</h1>
     <p class="pod">${esc(korisnik.email || '')}</p><p class="pod" id="spremljeno" role="status">${esc(stanje)}</p>
-    <div class="stupac"><button class="drugi" data-r="odjava">Odjavi se</button></div>${podaci}
-    <button class="opasno" data-r="brisi">Obriši račun i sve podatke</button>`
-  : email ? `<p class="eyebrow">Prijava</p><h1>Upiši <em>kod</em></h1><p class="pod">Poslan je na ${esc(email)}. Pogledaj i neželjenu poštu.</p>
-    <form data-f="kod"><label class="polje"><span class="oznaka">Kod iz e-maila</span><input name="kod" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" required></label><button class="cta">Prijavi me</button></form>
-    <button class="vise" data-r="drugi">Promijeni e-mail</button>`
-  : `<p class="eyebrow">Prijava</p><h1>Sačuvaj svoje <em>tragove</em></h1><p class="pod">S računom su ti oznake iste na mobitelu i računalu. Vidiš ih samo ti.</p>
-    ${nacini.google || nacini.email ? '' : '<p class="pod nema">Prijava još nije uključena. Oznake se dotad spremaju u ovom pregledniku.</p>'}
-    ${nacini.google ? `<button class="cta" data-r="google">${google}Nastavi s Googleom</button>` : ''}
-    ${nacini.email ? `<form data-f="email"><label class="polje"><span class="oznaka">${nacini.google ? 'Ili e-mailom' : 'E-mail'}</span><input name="email" type="email" autocomplete="email" placeholder="ime@primjer.com" required></label><button class="${nacini.google ? 'drugi' : 'cta'}">Pošalji mi kod</button></form>` : ''}
-    <p class="sitno">Prijavom prihvaćaš <a href="privatnost.html">pravila privatnosti</a>.</p>${podaci}`
+    <div class="stupac"><button class="drugi" data-r="odjava">${t('Sign out', 'Odjavi se')}</button></div>${podaci}
+    <button class="opasno" data-r="brisi">${t('Delete account and all data', 'Obriši račun i sve podatke')}</button>`
+  : email ? `<p class="eyebrow">${t('Sign in', 'Prijava')}</p><h1>${t('Enter the <em>code</em>', 'Upiši <em>kod</em>')}</h1><p class="pod">${t('Sent to', 'Poslan je na')} ${esc(email)}. ${t('Check your spam folder too.', 'Pogledaj i neželjenu poštu.')}</p>
+    <form data-f="kod"><label class="polje"><span class="oznaka">${t('Code from the email', 'Kod iz e-maila')}</span><input name="kod" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" required></label><button class="cta">${t('Sign in', 'Prijavi me')}</button></form>
+    <button class="vise" data-r="drugi">${t('Change email', 'Promijeni e-mail')}</button>`
+  : `<p class="eyebrow">${t('Sign in', 'Prijava')}</p><h1>${t('Keep your <em>footprints</em>', 'Sačuvaj svoje <em>tragove</em>')}</h1><p class="pod">${t('With an account your marks are the same on your phone and computer. Only you can see them.', 'S računom su ti oznake iste na mobitelu i računalu. Vidiš ih samo ti.')}</p>
+    ${nacini.google || nacini.email ? '' : `<p class="pod nema">${t('Signing in is not available right now. Your marks are saved in this browser.', 'Prijava trenutačno nije dostupna. Oznake se spremaju u ovom pregledniku.')}</p>`}
+    ${nacini.google ? `<button class="cta" data-r="google">${google}${t('Continue with Google', 'Nastavi s Googleom')}</button>` : ''}
+    ${nacini.email ? `<form data-f="email"><label class="polje"><span class="oznaka">${nacini.google ? t('Or by email', 'Ili e-mailom') : 'E-mail'}</span><input name="email" type="email" autocomplete="email" placeholder="${t('name@example.com', 'ime@primjer.com')}" required></label><button class="${nacini.google ? 'drugi' : 'cta'}">${t('Send me a code', 'Pošalji mi kod')}</button></form>` : ''}
+    <p class="sitno">${t('By signing in you accept the', 'Prijavom prihvaćaš')} <a href="privatnost.html">${t('privacy policy', 'pravila privatnosti')}</a>.</p>${podaci}`
 }
 
-const poruke = {over_email_send_rate_limit: 'Previše poslanih kodova. Pokušaj ponovno za sat vremena.', otp_expired: 'Kod je pogrešan ili je istekao.', email_address_not_authorized: 'Prijava e-mailom još nije uključena za sve.'}
-const greska = e => { console.error(e); app.javi(poruke[e?.code] || 'Nije uspjelo. Provjeri internet i pokušaj ponovno.') }
+const poruke = {over_email_send_rate_limit: t('Too many codes sent. Try again in an hour.', 'Previše poslanih kodova. Pokušaj ponovno za sat vremena.'), otp_expired: t('The code is wrong or has expired.', 'Kod je pogrešan ili je istekao.'), email_address_not_authorized: t('Signing in by email is not available to everyone yet.', 'Prijava e-mailom još nije uključena za sve.')}
+const greska = e => { console.error(e); app.javi(poruke[e?.code] || t('That did not work. Check your connection and try again.', 'Nije uspjelo. Provjeri internet i pokušaj ponovno.')) }
 
 const radnje = {
   async google() {
@@ -97,18 +100,18 @@ const radnje = {
   async odjava() {
     clearTimeout(tajmer)
     await uskladi()
-    if (!stanje.startsWith('Sve je') && !confirm('Zadnje promjene nisu spremljene na račun i izgubit će se. Svejedno se odjaviti?')) return
+    if (!spremljeno && !confirm(t('Your latest changes are not saved to your account and will be lost. Sign out anyway?', 'Zadnje promjene nisu spremljene na račun i izgubit će se. Svejedno se odjaviti?'))) return
     const {error} = await baza.auth.signOut({scope: 'local'})
     if (error) return greska(error)
     ocisti()
   },
   async brisi() {
-    if (!confirm('Obrisati račun i sve oznake, ocjene i doživljaje? Ovo se ne može vratiti.')) return
+    if (!confirm(t('Delete your account and all marks, ratings and notes? This cannot be undone.', 'Obrisati račun i sve oznake, ocjene i doživljaje? Ovo se ne može vratiti.'))) return
     const {error} = await baza.rpc('obrisi_racun')
     if (error) return greska(error)
     await baza.auth.signOut({scope: 'local'})
     ocisti()
-    app.javi('Račun i svi podaci su obrisani.')
+    app.javi(t('Your account and all data are deleted.', 'Račun i svi podaci su obrisani.'))
   },
   preuzmi() {
     const a = document.createElement('a')
@@ -132,9 +135,9 @@ async function vrati(d) {
     const s = spoji(app.oznake(), {}, redovi), sad = Date.now()
     for (const id in app.obrisane()) if (s.oznake[id]) s.oznake[id].izmjena = sad
     app.postavi(s.oznake, Object.fromEntries(Object.entries(app.obrisane()).filter(([id]) => !s.oznake[id])))
-    app.javi(`Učitano iz kopije: ${redovi.length}`)
+    app.javi(`${t('Restored from copy', 'Učitano iz kopije')}: ${redovi.length}`)
     promjena()
-  } catch (e) { console.error(e); app.javi('Ova datoteka nije mytrips kopija.') }
+  } catch (e) { console.error(e); app.javi(t('This file is not a mytrips copy.', 'Ova datoteka nije mytrips kopija.')) }
 }
 
 export async function pokreni(a) {
@@ -183,7 +186,7 @@ export async function pokreni(a) {
   })
   if (povrat?.get('id_token') && polazak.nonce) {
     const {error} = await baza.auth.signInWithIdToken({provider: 'google', token: povrat.get('id_token'), nonce: polazak.nonce})
-    if (error) greska(error); else app.javi('Prijava je uspjela.')
+    if (error) greska(error); else app.javi(t('You are signed in.', 'Prijava je uspjela.'))
   } else if (povrat && povrat.get('error') !== 'access_denied') greska(povrat.toString())
   document.addEventListener('visibilitychange', () => { if (korisnik) uskladi() })
   addEventListener('online', () => { if (korisnik) uskladi() })

@@ -15,4 +15,5 @@ assert.deepEqual(spoji({g1: o('g1', 3)}, {}, [red(o('g1', 3), 3)]).salji, [])
 // zločesti podaci ne prolaze
 assert.equal(ispravna(o('g1"><img>', 1)), null); assert.equal(ispravna(o('g1', 1, {k: '"x'})), null); assert.equal(ispravna(o('g1', 1, {x: '1'})), null); assert.equal(ispravna(null), null)
 assert.equal(ispravna(o('g1', 1, {ocjena: 9, datum: '<b>'})).ocjena, undefined)
+assert.equal(ispravna(o('g1', 1, {hr: 'Beč'})).hr, 'Beč'); assert.equal(ispravna(o('g1', 1, {hr: 5})).hr, undefined)
 console.log('sve u redu')

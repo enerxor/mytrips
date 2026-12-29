@@ -7,6 +7,7 @@ export function ispravna(o) {
   if (o.id[0] !== 'c' && !(broj(o.x, -180, 180) && broj(o.y, -90, 90))) return null
   const r = {id: o.id, ime: o.ime.slice(0, 200), k: o.k, stanje: o.stanje, kad: broj(o.kad, 1, 1e14) ? o.kad : 1}
   r.izmjena = broj(o.izmjena, 1, 1e14) ? Math.round(o.izmjena) : r.kad
+  if (typeof o.hr === 'string' && o.hr) r.hr = o.hr.slice(0, 200)
   if (o.id[0] !== 'c') Object.assign(r, {x: o.x, y: o.y, n: broj(o.n, 0, 1e9) ? o.n : 0, gl: o.gl ? 1 : 0})
   if ([1, 2, 3, 4, 5].includes(o.ocjena)) r.ocjena = o.ocjena
   if (/^\d{4}-\d\d-\d\d$/.test(o.datum)) r.datum = o.datum
