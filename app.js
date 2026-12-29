@@ -1,4 +1,5 @@
 import * as maplibregl from './vendor/maplibre-gl.mjs'
+import * as racun from './racun.js?v=1'
 
 const $ = s => document.querySelector(s)
 const B = window.TEMA   // boje iz teme.js
@@ -18,11 +19,16 @@ const ikona = {
 
 /* ---------- tvoje oznake ---------- */
 // ključ: "cSI" država, "g123" grad, "v123" vrh; stanje: "bio" ili "zelim"
-let oznake = {}
-try { oznake = JSON.parse(localStorage.mytrips || '{}') } catch {}
-function spremi() {
-  try { localStorage.mytrips = JSON.stringify(oznake) } catch { javi('Spremanje nije uspjelo. Preglednik nema mjesta ili ne dopušta spremanje.') }
+let oznake = {}, obrisane = {}   // obrisane: ključ i vrijeme, da se brisanje prenese na druge uređaje
+try { oznake = JSON.parse(localStorage.mytrips || '{}'); obrisane = JSON.parse(localStorage['mytrips.obrisane'] || '{}') } catch {}
+function zapisi() {
+  try { localStorage.mytrips = JSON.stringify(oznake); localStorage['mytrips.obrisane'] = JSON.stringify(obrisane) } catch { javi('Spremanje nije uspjelo. Preglednik nema mjesta ili ne dopušta spremanje.') }
   osvjeziOznake()
+}
+function spremi(id) {
+  if (oznake[id]) { oznake[id].izmjena = Date.now(); delete obrisane[id] } else obrisane[id] = Date.now()
+  zapisi()
+  racun.promjena()
 }
 function oznaci(m, stanje) {
   const bilo = oznake[m.id]
@@ -34,11 +40,12 @@ function oznaci(m, stanje) {
     const c = 'c' + m.k
     // posjećen grad ili vrh znači i posjećenu državu
     if (stanje === 'bio' && m.id !== c && oznake[c]?.stanje !== 'bio') {
-      oznake[c] = {id: c, ime: drzava(m.k), k: m.k, stanje, kad: Date.now()}
+      oznake[c] = {id: c, ime: drzava(m.k), k: m.k, stanje, kad: Date.now(), izmjena: Date.now()}
+      delete obrisane[c]
       javi(`${drzava(m.k)} je dodana u posjećene države`)
     }
   }
-  spremi()
+  spremi(m.id)
 }
 const je = (id, s = 'bio') => oznake[id]?.stanje === s
 const sve = (vrsta, s = 'bio') => Object.values(oznake).filter(o => o.id[0] === vrsta && o.stanje === s)
@@ -347,7 +354,7 @@ const radnja = {
   sloj: b => { slojevi[b.dataset.s] = !slojevi[b.dataset.s]; b.setAttribute('aria-pressed', slojevi[b.dataset.s]); crtajPruge(); crtajMjesta() },
   kartica: b => { kartica = b.dataset.s; koliko = 30; b.parentNode.className = 'izbor ' + kartica; crtajKarticu(true) },
   vise: () => { koliko += 60; crtajKarticu(true) },
-  ocjena: b => { const o = oznake[gdje.m.id], n = +b.dataset.s; o.ocjena = o.ocjena === n ? 0 : n; spremi(); crtajKarticu(true) },
+  ocjena: b => { const o = oznake[gdje.m.id], n = +b.dataset.s; o.ocjena = o.ocjena === n ? 0 : n; spremi(o.id); crtajKarticu(true) },
   tema: () => {
     // boje karte se zadaju pri izradi, pa se stranica ponovno učita na istom mjestu
     try { localStorage.izgled = B.svijetla ? 'sumrak' : 'fjord' } catch { return javi('Preglednik ne dopušta spremanje teme.') }
@@ -358,7 +365,7 @@ const radnja = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) radnja[b.dataset.a](b, e) })
 $('#sadrzaj').addEventListener('input', e => {
   const p = e.target.dataset.p
-  if (p && oznake[gdje.m?.id]) { oznake[gdje.m.id][p] = e.target.value; spremi() }
+  if (p && oznake[gdje.m?.id]) { oznake[gdje.m.id][p] = e.target.value; spremi(gdje.m.id) }
 })
 // povlačenje ručke gore ili dolje
 let y0 = null
@@ -415,6 +422,16 @@ karta.once('load', () => {
   setTimeout(() => $('.maplibregl-ctrl-attrib').classList.remove('maplibregl-compact-show'), 5000)
 })
 setTimeout(() => $('#karta').classList.add('spremna'), 2500)
+racun.pokreni({
+  oznake: () => oznake, obrisane: () => obrisane, javi,
+  postavi(o, b) {
+    const isto = JSON.stringify(o) === JSON.stringify(oznake)
+    oznake = o; obrisane = b
+    zapisi()
+    // dok pišeš doživljaj, kartica se ne crta ponovno
+    if (!isto && !$('#sadrzaj').contains(document.activeElement?.closest('input,textarea'))) crtajKarticu(true)
+  }
+}).catch(e => console.error('prijava', e))
 racunalo.addEventListener('change', () => { prvi = true; otvori() })
 document.addEventListener('visibilitychange', () => { if (document.hidden) stani() })
 window.karta = karta

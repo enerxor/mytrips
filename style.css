@@ -121,11 +121,25 @@ dialog{margin:0;padding:12px;max-width:none;max-height:none;color:var(--text);bo
 dialog[open]{display:flex;flex-direction:column;animation:spusti .4s var(--klizi)}
 dialog::backdrop{background:rgb(5 2 12/.55)}
 @keyframes spusti{from{opacity:0;transform:translateY(-16px)}}
-dialog form{display:flex;gap:8px}
-dialog input{flex:1;min-width:0;height:48px;border-radius:999px;border:1px solid var(--crta);background:var(--polje);padding:0 18px}
+#trazilica form{display:flex;gap:8px}
+#trazilica input{flex:1;min-width:0;height:48px;border-radius:999px;border:1px solid var(--crta);background:var(--polje);padding:0 18px}
 dialog input::-webkit-search-cancel-button{display:none}
 dialog .popis{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 0}
 
+#racun.prijavljen{box-shadow:inset 0 0 0 2px var(--accent)}
+#racunProzor{height:fit-content;bottom:auto;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:28px 24px 24px;overflow-y:auto}
+#racunProzor [data-zatvori]{position:absolute;right:12px;top:12px}
+#racunSadrzaj h1{padding-right:32px}
+#racunSadrzaj .cta,#racunSadrzaj form .drugi{margin-top:18px;width:100%}
+#racunSadrzaj .g{stroke:none;background:#fff;border-radius:50%;padding:4px;width:28px;height:28px}
+#racunSadrzaj .nema{margin-top:12px}
+.stupac{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
+label.drugi{cursor:pointer}
+label.drugi input{position:absolute;opacity:0;width:1px;height:1px}
+label.drugi:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.sitno{font-size:.8125rem;color:var(--muted);margin-top:14px}.sitno a{text-decoration:underline;color:var(--text)}
+.opasno{min-height:44px;margin-top:18px;color:var(--greska);font-weight:550}
+button:disabled{opacity:.55;cursor:default}
 #poruka{position:fixed;z-index:9;left:50%;top:calc(env(safe-area-inset-top) + 72px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:var(--panel);border:1px solid var(--crta);border-radius:999px;padding:10px 18px;font-size:.875rem;transition:.35s var(--klizi);width:max-content;max-width:calc(100vw - 40px);text-align:center}
 #poruka.vidi{opacity:1;transform:translate(-50%,0)}
 noscript{position:fixed;inset:40% 20px auto;text-align:center}
