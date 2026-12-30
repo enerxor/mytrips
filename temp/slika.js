@@ -1,5 +1,5 @@
 // Slika tvoje karte za dijeljenje: crta se u pregledniku, ništa se ne šalje na poslužitelj.
-import {t} from './jezik.js?v=104'
+import {t} from './jezik.js?v=105'
 const $ = s => document.querySelector(s)
 const S = 1080, V = 1350, R = Math.PI / 180
 

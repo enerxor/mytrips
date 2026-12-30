@@ -1,6 +1,6 @@
 // Prijava i spremanje na račun (Supabase). Ključ je javan; podatke štite pravila u bazi (izvor/baza.sql).
-import {ispravna, spoji} from './spajanje.js?v=104'
-import {t} from './jezik.js?v=104'
+import {ispravna, spoji} from './spajanje.js?v=105'
+import {t} from './jezik.js?v=105'
 const URL_BAZE = 'https://sfoqtgzztpsujkfrusew.supabase.co', KLJUC = 'sb_publishable_fhA8c72PoJ1kdcCYUei2qQ_gUpouGEx'
 // Supabaseova ugrađena pošta šalje samo članovima tima; uključi kad se u Supabaseu postavi vlastiti SMTP
 const EMAIL = false

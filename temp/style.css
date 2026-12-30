@@ -241,6 +241,8 @@ noscript{position:fixed;inset:40% 20px auto;text-align:center}
 .popis .godina{border:0}
 .popis .dodano{gap:12px;padding:16px 0;color:var(--dobro);border:0}.dodano span{display:grid}.dodano small{font-size:.875rem}
 .uputu{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;margin-top:6px;border-radius:14px;background:color-mix(in srgb,var(--light) 7%,transparent);border:1px solid var(--crta);color:var(--muted)}.uputu b{color:var(--text);font-weight:600}.uputu span{min-width:0;overflow-wrap:anywhere}.uputu svg{color:var(--light)}
+.gotovo{margin-top:20px}
+.spremljeno{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;color:var(--dobro);font-size:.875rem}.spremljeno[hidden]{display:none}.spremljeno svg{width:18px;height:18px}
 .sirok{width:100%;margin-top:8px}
 .datumi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.datumi label{min-width:0}.datumi input{min-width:0;-webkit-appearance:none;appearance:none}
 .uputovanje{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}

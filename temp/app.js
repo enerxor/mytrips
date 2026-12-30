@@ -1,9 +1,9 @@
 import * as maplibregl from '../vendor/maplibre-gl.mjs'
-import * as racun from './racun.js?v=104'
-import {t, J} from './jezik.js?v=104'
-import {podaciOMjestu, crtajOpis, kostur, slika, znamenitosti} from './opis.js?v=104'
-import {vlakom, razmak} from './vlak.js?v=104'
-import {crtajSliku} from './slika.js?v=104'
+import * as racun from './racun.js?v=105'
+import {t, J} from './jezik.js?v=105'
+import {podaciOMjestu, crtajOpis, kostur, slika, znamenitosti} from './opis.js?v=105'
+import {vlakom, razmak} from './vlak.js?v=105'
+import {crtajSliku} from './slika.js?v=105'
 
 const $ = s => document.querySelector(s)
 const B = window.TEMA   // boje iz teme.js
@@ -34,8 +34,10 @@ const ikona = {
 // ključ: "cSI" država, "g123" grad, "v123" vrh, "p123" putovanje; stanje: "bio" ili "zelim"
 let oznake = {}, obrisane = {}   // obrisane: ključ i vrijeme, da se brisanje prenese na druge uređaje
 try { oznake = JSON.parse(localStorage['mytrips.temp'] || localStorage.mytrips || '{}'); obrisane = JSON.parse(localStorage['mytrips.temp.obrisane'] || '{}') } catch {}
+let zapisano = true   // zadnje spremanje u preglednik je uspjelo
 function zapisi() {
-  try { localStorage['mytrips.temp'] = JSON.stringify(oznake); localStorage['mytrips.temp.obrisane'] = JSON.stringify(obrisane) } catch { javi(t('Could not save. The browser is out of space or blocks storage.', 'Spremanje nije uspjelo. Preglednik nema mjesta ili ne dopušta spremanje.')) }
+  try { localStorage['mytrips.temp'] = JSON.stringify(oznake); localStorage['mytrips.temp.obrisane'] = JSON.stringify(obrisane); zapisano = true } catch { zapisano = false; javi(t('Could not save. The browser is out of space or blocks storage.', 'Spremanje nije uspjelo. Preglednik nema mjesta ili ne dopušta spremanje.')) }
+  for (const e of document.querySelectorAll('.spremljeno')) e.hidden = !zapisano
   osvjeziOznake()
 }
 function spremi(id) {
@@ -292,6 +294,7 @@ const red = (m, uzDrzavu, bezKv) => `<li><a href="${esc(veza(m))}"${bezKv ? ` da
 const radnje = id => `<div class="radnje">
   <button class="cta ${je(id) ? 'da' : ''}" data-a="bio" aria-pressed="${je(id)}">${je(id) ? ikona.kvaka + t('Visited', 'Posjećeno') : t('Mark as visited', 'Označi posjećeno')}</button>
   <button class="drugi" data-a="zelim" aria-pressed="${je(id, 'zelim')}">${ikona.srce}${t('Want to go', 'Želim ići')}</button></div>`
+const spremljeno = () => `<p class="spremljeno"${zapisano ? '' : ' hidden'}>${ikona.kvaka}${t('Saved automatically in this browser', 'Sprema se samo, u ovaj preglednik')}</p>`
 const vrh = (kamo, tekst) => `<div class="vrh"><button data-a="natrag" data-kamo="${kamo}" aria-label="${t('Back', 'Natrag')}">${ikona.natrag}</button><p class="eyebrow">${tekst}</p></div>`
 
 let kartica = 'g', koliko = 30, filtar = '', samo = ''
@@ -390,7 +393,8 @@ function oPutovanju() {
   ${s.length > 1 ? `<button class="drugi sirok" data-a="slikaPuta">${ikona.dijeli}${t('Share as a picture', 'Podijeli kao sliku')}</button>` : ''}
   ${s.some(m => !je(m.id)) ? `<button class="drugi sirok" data-a="svePosjeceno">${ikona.kvaka}${t('Mark all stops as visited', 'Označi sve stanice kao posjećene')}</button>` : ''}
   ${s.length ? `<div class="datumi"><label class="polje"><span class="oznaka">${t('From', 'Od')}</span><input type="date" data-put="od" value="${esc(p.od || '')}"></label><label class="polje"><span class="oznaka">${t('To', 'Do')}</span><input type="date" data-put="do" value="${esc(p.do || '')}"></label></div>
-  <label class="polje"><span class="oznaka">${t('Story', 'Priča')}</span><textarea data-put="biljeska" maxlength="4000" placeholder="${t('What was this trip like?', 'Kakvo je bilo ovo putovanje?')}">${esc(p.biljeska || '')}</textarea></label>` : ''}
+  <label class="polje"><span class="oznaka">${t('Story', 'Priča')}</span><textarea data-put="biljeska" maxlength="4000" placeholder="${t('What was this trip like?', 'Kakvo je bilo ovo putovanje?')}">${esc(p.biljeska || '')}</textarea></label>
+  <a class="cta gotovo" href="#trips">${t('Done', 'Gotovo')}</a>${spremljeno()}` : ''}
   <button class="opasno" data-a="obrisiPutovanje">${t('Delete trip', 'Obriši putovanje')}</button>${izvori()}`
 }
 
@@ -521,7 +525,7 @@ function oMjestu() {
   ${je(m.id) ? `<div style="margin-top:22px"><p class="oznaka" id="ocj">${t('Your rating', 'Tvoja ocjena')}</p>
     <div class="zvjezdice" role="group" aria-labelledby="ocj">${[1, 2, 3, 4, 5].map(i => `<button data-a="ocjena" data-s="${i}" class="${i <= (o.ocjena || 0) ? 'puna' : ''}" aria-label="${t(`Rate ${i} out of 5`, `Ocjena ${i} od 5`)}" aria-pressed="${i === o.ocjena}">${ikona.zvijezda}</button>`).join('')}</div>
     <label class="polje"><span class="oznaka">${t('When', 'Kada')}</span><input type="date" data-p="datum" value="${esc(o.datum || '')}" max="${new Date().toLocaleDateString('sv')}"></label>
-    <label class="polje"><span class="oznaka">${t('Your experience', 'Doživljaj')}</span><textarea data-p="biljeska" maxlength="4000" placeholder="${t('What do you remember most?', 'Što ti je ostalo u sjećanju?')}">${esc(o.biljeska || '')}</textarea></label></div>` : ''}
+    <label class="polje"><span class="oznaka">${t('Your experience', 'Doživljaj')}</span><textarea data-p="biljeska" maxlength="4000" placeholder="${t('What do you remember most?', 'Što ti je ostalo u sjećanju?')}">${esc(o.biljeska || '')}</textarea></label>${spremljeno()}</div>` : ''}
   <div id="znamenitosti"></div>
   <div id="opis">${kostur}</div>${izvori()}`
 }
