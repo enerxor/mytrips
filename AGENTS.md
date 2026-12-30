@@ -20,3 +20,9 @@ Repozitorij je javan i GitHub Pages poslužuje sve iz njega: nikad ne spremaj kl
 - `vlak.js`: ruta vlakom po `data/mreza.json` (izrađuje `izvor/mreza.py`); poslije promjene `node vlak.test.mjs`. `slika.js`: slika karte ili putovanja za dijeljenje. `data/domaca.json` (`izvor/domaca.py`): domaća imena gradova za tražilicu. `data/kontinenti.json`: države po kontinentima.
 - Putovanje je oznaka `p…` s poljem `stanice`; `kako` je način dolaska na stanicu (vlak, auto, avion, brod). Znamenitost je `g8` i 11 znamenki (broj članka na Wikipediji).
 - `temp/` samo preusmjerava na glavnu adresu. `app.js` jednom preuzme oznake s bivše probne stranice (`mytrips.temp`).
+
+## Probna verzija s animacijama: `temp2/`
+
+Kopija glavne stranice s `pokreti.js` (deset sitnih animacija po Reneovu videu), na mytrips.cekistudio.com/temp2/. Glavna stranica ostaje ista dok vlasnik ne potvrdi.
+- Vlastiti zapis `mytrips.temp2` (prvi put kopira `mytrips`), `PROBA = true` u `temp2/racun.js` gasi račun.
+- Selidba: prebaci `pokreti.js`, dio stila od "pokreti" do kraja, promjene u `app.js` i `index.html` (`#rub`, `.lupa`, `#cip`). Ne prenosi zapis `mytrips.temp2`, `PROBA` ni putanje `../`; blok "jednokratno" u glavnom `app.js` zadrži.
