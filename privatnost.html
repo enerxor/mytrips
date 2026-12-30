@@ -10,8 +10,8 @@
 @font-face{font-family:Inter;src:url(inter-ext.woff2) format('woff2');font-weight:100 900;unicode-range:U+0100-02BA}
 @font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
 </style>
-<link rel="stylesheet" href="style.css?v=6">
-<script src="teme.js?v=7"></script>
+<link rel="stylesheet" href="style.css?v=106">
+<script src="teme.js?v=106"></script>
 <style>html,body{height:auto;overflow:auto}body{padding:28px 20px 60px;max-width:640px;margin:auto}h1{margin:20px 0 12px}h2{margin:28px 0 6px}p,li{margin-bottom:8px}ul{padding-left:20px}a{text-decoration:underline}.brand{text-decoration:none}</style>
 </head>
 <body>
@@ -20,16 +20,16 @@
 <h1>Privacy</h1>
 <p>Mytrips is a personal project. This page says what is stored and why.</p>
 <h2>Without an account</h2>
-<p>Your marks, ratings, dates and notes stay only in your browser.</p>
+<p>Your marks, trips, ratings, dates and notes stay only in your browser.</p>
 <h2>With an account</h2>
 <ul>
 <li>Your email is stored, and with Google sign-in also your name and the address of your profile picture.</li>
-<li>Your marks, ratings, dates and notes are stored so you have them on all your devices.</li>
+<li>Your marks, trips, ratings, dates and notes are stored so you have them on all your devices.</li>
 <li>Other users cannot see them. The site owner can access the database for maintenance.</li>
 <li>The database is hosted by Supabase in Frankfurt.</li>
 </ul>
 <h2>Map and information</h2>
-<p>Parts of the map load from OpenFreeMap and Amazon (AWS), and the site from GitHub. When you open a place, information comes from Wikipedia and Wikivoyage, and reviews from Mangrove. These services see your IP address and what you are looking at. There are no ads and no tracking.</p>
+<p>Parts of the map load from OpenFreeMap and Amazon (AWS), and the site from GitHub. When you open a place, information and photos come from Wikipedia and Wikivoyage, and reviews from Mangrove. These services see your IP address and what you are looking at. There are no ads and no tracking.</p>
 <h2>Deleting and copying</h2>
 <p>In the account window you can download a copy of your data, or delete your account and everything in it right away.</p>
 <h2>Questions</h2>
@@ -48,16 +48,16 @@
 <h1>Privatnost</h1>
 <p>Mytrips je osobni projekt. Ovdje piše što se sprema i zašto.</p>
 <h2>Bez računa</h2>
-<p>Oznake, ocjene, datumi i doživljaji ostaju samo u tvom pregledniku.</p>
+<p>Oznake, putovanja, ocjene, datumi i doživljaji ostaju samo u tvom pregledniku.</p>
 <h2>S računom</h2>
 <ul>
 <li>Spremaju se tvoj e-mail, a uz Google prijavu i ime i adresa slike profila.</li>
-<li>Spremaju se tvoje oznake, ocjene, datumi i doživljaji, da ih imaš na svim uređajima.</li>
+<li>Spremaju se tvoje oznake, putovanja, ocjene, datumi i doživljaji, da ih imaš na svim uređajima.</li>
 <li>Drugi korisnici ih ne vide. Vlasnik stranice ima pristup bazi radi održavanja.</li>
 <li>Baza je kod Supabasea, u Frankfurtu.</li>
 </ul>
 <h2>Karta i informacije</h2>
-<p>Dijelovi karte se učitavaju s OpenFreeMapa i Amazona (AWS), a stranica s GitHuba. Kad otvoriš mjesto, informacije stižu s Wikipedije i Wikivoyagea, a recenzije s Mangrovea. Te usluge pritom vide tvoju IP adresu i što gledaš. Nema oglasa ni praćenja.</p>
+<p>Dijelovi karte se učitavaju s OpenFreeMapa i Amazona (AWS), a stranica s GitHuba. Kad otvoriš mjesto, informacije i slike stižu s Wikipedije i Wikivoyagea, a recenzije s Mangrovea. Te usluge pritom vide tvoju IP adresu i što gledaš. Nema oglasa ni praćenja.</p>
 <h2>Brisanje i kopija</h2>
 <p>U prozoru računa možeš preuzeti kopiju svojih podataka ili odmah obrisati račun i sve u njemu.</p>
 <h2>Pitanja</h2>
@@ -73,7 +73,7 @@
 </ul>
 </main>
 <script type="module">
-import {J} from './jezik.js?v=1'
+import {J} from './jezik.js?v=106'
 for (const m of document.querySelectorAll('main')) m.hidden = m.lang !== J
 if (J === 'hr') document.title = 'Privatnost | Mytrips'
 if (location.hash === '#izvori') document.querySelector(`main[lang=${J}] .iz`).scrollIntoView()

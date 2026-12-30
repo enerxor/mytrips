@@ -16,4 +16,8 @@ assert.deepEqual(spoji({g1: o('g1', 3)}, {}, [red(o('g1', 3), 3)]).salji, [])
 assert.equal(ispravna(o('g1"><img>', 1)), null); assert.equal(ispravna(o('g1', 1, {k: '"x'})), null); assert.equal(ispravna(o('g1', 1, {x: '1'})), null); assert.equal(ispravna(null), null)
 assert.equal(ispravna(o('g1', 1, {ocjena: 9, datum: '<b>'})).ocjena, undefined)
 assert.equal(ispravna(o('g1', 1, {hr: 'Beč'})).hr, 'Beč'); assert.equal(ispravna(o('g1', 1, {hr: 5})).hr, undefined)
+const st = {id: 'g1', ime: 'A', k: 'SI', x: 1, y: 2, n: 0, kako: 'vlak'}
+const p = ispravna({id: 'p1', ime: 'Ljeto', od: '2026-07-01', do: 'x', stanice: [st, {...st, kako: 'raketa', hr: 'Ha'}, {...st, x: '1'}, {...st, id: '"><b>'}, null], kad: 5, zlo: 1})
+assert.deepEqual(p, {id: 'p1', stanice: [st, {...st, hr: 'Ha'}], kad: 5, izmjena: 5, ime: 'Ljeto', od: '2026-07-01'})
+assert.equal(ispravna({id: 'p1', stanice: 'x'}), null); assert.equal(spoji({}, {}, [{id: 'p1', podaci: p, izmjena: 9}]).oznake.p1.izmjena, 9)
 console.log('sve u redu')

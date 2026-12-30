@@ -1,8 +1,8 @@
--- Baza za račune (Supabase projekt "mytrips"). Primijenjeno 29. 12. 2026.
+-- Baza za račune (Supabase projekt "mytrips"). Primijenjeno 29. 12. 2026., putovanja (p) 30. 12. 2026.
 create table public.oznake (
   korisnik uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  id text not null check (id ~ '^(c[A-Z]{2}|[gv][0-9]{1,12})$'),
-  podaci jsonb check (pg_column_size(podaci) < 20000),  -- null znači obrisano
+  id text not null check (id ~ '^(c[A-Z]{2}|[gvp][0-9]{1,12})$'),
+  podaci jsonb check (pg_column_size(podaci) < case when id like 'p%' then 64000 else 20000 end),  -- null znači obrisano
   izmjena bigint not null check (izmjena > 0),           -- ms, sat uređaja; novija izmjena pobjeđuje
   primary key (korisnik, id)
 );

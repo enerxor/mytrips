@@ -77,7 +77,7 @@ const spremnik = new Map()
 export async function vlakom(a, b) {
   const kljuc = [a, b].join()
   if (spremnik.has(kljuc)) return spremnik.get(kljuc)
-  mreza ??= fetch('../data/mreza.json').then(r => { if (!r.ok) throw Error(r.status); return r.json() }).then(slozi).catch(e => { mreza = null; throw e })
+  mreza ??= fetch('data/mreza.json').then(r => { if (!r.ok) throw Error(r.status); return r.json() }).then(slozi).catch(e => { mreza = null; throw e })
   const p = nadiPut(await mreza, a, b)
   spremnik.set(kljuc, p)
   return p

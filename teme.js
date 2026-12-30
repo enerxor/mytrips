@@ -2,7 +2,7 @@
 // Gumb u zaglavlju bira između Sumraka i Fjorda i pamti izbor. Ostale se isprobaju adresom ?tema=ledenjak, bez pamćenja.
 {
   const tamna = {scheme: 'dark', slovaVrh: '#ffd79a', dobro: '#6fe0a8', greska: '#ff9d93', naDobro: '#0c1a14', zvijezde: 1, sjena: 'rgb(0 0 0/.45)', rub: 'rgb(255 255 255/.07)', polje: 'rgb(0 0 0/.32)', pokrivenost: [.72, .28], staklo: '82%'}
-  const svijetla = {scheme: 'light', slovaVrh: '#7a3a0a', dobro: '#1c7a4c', greska: '#a3231b', naDobro: '#fff', zvijezde: 0, sjena: 'rgb(30 45 50/.22)', rub: 'rgb(255 255 255/.8)', polje: 'rgb(255 255 255/.6)', pokrivenost: [.9, .13], staklo: '90%', svijetla: true}
+  const svijetla = {scheme: 'only light', slovaVrh: '#7a3a0a', dobro: '#1c7a4c', greska: '#a3231b', naDobro: '#fff', zvijezde: 0, sjena: 'rgb(30 45 50/.22)', rub: 'rgb(255 255 255/.8)', polje: 'rgb(255 255 255/.6)', pokrivenost: [.9, .13], staklo: '90%', svijetla: true}
   const TEME = {
     ljubicasta: {...tamna, naziv: 'Ljubičasta', pismo: 'pagella',
       main: '#896ede', accent: '#4fd8ff', naAccent: '#0c1220', nadnaslov: '#4fd8ff', light: '#c4b5f0', bg: '#0b0614', nebo: '#24114a', panel: '#1a1030', text: '#f1eeff', muted: '#aca3cc',
