@@ -1,9 +1,9 @@
 import * as maplibregl from '../vendor/maplibre-gl.mjs'
-import * as racun from './racun.js?v=103'
-import {t, J} from './jezik.js?v=103'
-import {podaciOMjestu, crtajOpis, kostur, slika, znamenitosti} from './opis.js?v=103'
-import {vlakom, razmak} from './vlak.js?v=103'
-import {crtajSliku} from './slika.js?v=103'
+import * as racun from './racun.js?v=104'
+import {t, J} from './jezik.js?v=104'
+import {podaciOMjestu, crtajOpis, kostur, slika, znamenitosti} from './opis.js?v=104'
+import {vlakom, razmak} from './vlak.js?v=104'
+import {crtajSliku} from './slika.js?v=104'
 
 const $ = s => document.querySelector(s)
 const B = window.TEMA   // boje iz teme.js
@@ -713,7 +713,7 @@ const radnja = {
   },
   slikaPuta: async () => {
     const p = gdje.put, s = p.stanice, dijelovi = await Promise.all(s.slice(1).map((m, i) => dionica(s[i], m))).catch(() => [])
-    crtajSliku({svijet, okviri, B, javi, bio: () => false, kutije: [], mjesta: s.map(m => ({...m, natpis: naziv(m)})), rute: dijelovi, naslov: [imePuta(p), razdoblje(p)],
+    crtajSliku({svijet, okviri, B, javi, bio: () => false, kutije: [], mjesta: s.map(m => ({...m, natpis: naziv(m)})), rute: dijelovi, naslov: [imePuta(p), razdoblje(p) || (p.ime ? `${naziv(s[0])} – ${naziv(s.at(-1))}` : '')],
       brojke: [[broj(dijelovi.reduce((z, d) => z + d.km, 0)), t('Kilometres', 'Kilometara')], [s.length, t('Stops', 'Stanice')], [new Set(s.map(m => m.k)).size, t('Countries', 'Države')]], popis: s.map(naziv)})
   },
   visina: () => skupi()

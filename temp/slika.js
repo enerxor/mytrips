@@ -1,5 +1,5 @@
 // Slika tvoje karte za dijeljenje: crta se u pregledniku, ništa se ne šalje na poslužitelj.
-import {t} from './jezik.js?v=103'
+import {t} from './jezik.js?v=104'
 const $ = s => document.querySelector(s)
 const S = 1080, V = 1350, R = Math.PI / 180
 
@@ -37,7 +37,8 @@ export async function crtajSliku({svijet, okviri, B, javi, bio: jeBio, kutije, m
 
   g.save()
   g.beginPath(); g.roundRect(okvir.x, okvir.y, okvir.w, okvir.h, 44)
-  if (blizu) { g.fillStyle = B.more; g.fill(); g.clip() }
+  if (blizu) { g.fillStyle = B.more; g.fill() }
+  g.clip()
   g.lineJoin = 'round'
   for (const {geometry: q, properties: {k}} of svijet.features) {
     if (!blizu && k === 'AQ') continue
@@ -49,8 +50,9 @@ export async function crtajSliku({svijet, okviri, B, javi, bio: jeBio, kutije, m
     g.strokeStyle = B.granica; g.lineWidth = blizu ? 1.6 : .7; g.stroke()
   }
   g.lineCap = 'round'
+  // let preko datumske granice ide preko ruba karte, pa se crta i pomaknut za cijeli krug
   for (const r of rute) {
-    g.beginPath(); r.linija.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...T(q)))
+    g.beginPath(); for (const k of blizu ? [0] : [-360, 0, 360]) r.linija.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...T([x + k, y])))
     g.setLineDash(r.tip === 'vlak' ? [] : [1, 14])
     if (r.tip === 'vlak') { g.strokeStyle = B.obrub; g.lineWidth = 13; g.stroke() }
     g.strokeStyle = B.accent; g.lineWidth = 7; g.stroke()
@@ -70,13 +72,14 @@ export async function crtajSliku({svijet, okviri, B, javi, bio: jeBio, kutije, m
     g.strokeStyle = B.obrub; g.lineWidth = 7; g.strokeText(m.natpis, tx, y + 9); g.fillStyle = B.slova; g.fillText(m.natpis, tx, y + 9)
   }
   g.restore()
+  if (blizu) { g.globalAlpha = .4; g.strokeStyle = B.granica; g.lineWidth = 2; g.beginPath(); g.roundRect(okvir.x, okvir.y, okvir.w, okvir.h, 44); g.stroke(); g.globalAlpha = 1 }
 
   g.fillStyle = B.nadnaslov; g.font = '600 26px Inter'; g.letterSpacing = '6px'; g.fillText('MYTRIPS', 64, 110); g.letterSpacing = '0px'
-  g.fillStyle = B.text; uRed(g, naslov[0], 60, 212, 96, v => `${v}px ${serif}`)
+  g.fillStyle = B.text; uRed(g, naslov[0], 60, naslov[1] ? 212 : 262, 96, v => `${v}px ${serif}`)
   g.fillStyle = B.light; uRed(g, naslov[1], 60, 308, rute.length ? 64 : 96, v => `italic ${v}px ${serif}`)
   const red = okvir.y + okvir.h + 125
   brojke.forEach(([n, ime], i) => {
-    g.fillStyle = B.text; uRed(g, String(n), 60 + i * 330, red, 112, v => `${v}px ${serif}`, 300)
+    g.fillStyle = B.text; uRed(g, String(n), 60 + i * 330, red, 112, v => `${v}px ${serif}`, 285)
     g.fillStyle = B.muted; g.font = '500 30px Inter'; g.fillText(ime, 64 + i * 330, red + 50)
   })
   // imena država ili stanica, koliko redova stane

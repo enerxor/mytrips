@@ -264,4 +264,4 @@ noscript{position:fixed;inset:40% 20px auto;text-align:center}
 .nizak h2{margin:4px 44px 10px 0}
 #slikaProzor{padding:14px}#slikaProzor img{display:block;margin:auto;max-width:100%;max-height:calc(100dvh - 130px);border-radius:18px}#slikaProzor .krug{background:color-mix(in srgb,var(--panel) 80%,transparent);right:22px;top:22px}
 @media(min-width:900px) and (hover:hover){.jezicci a:hover,.stanica button:hover{color:var(--text)}.rekordi a:hover{border-color:var(--light)}.traka{scrollbar-width:thin;scrollbar-color:var(--main) transparent}}
-@media(max-width:359px){.dionica{padding-left:16px;column-gap:6px}.dionica label{gap:3px}.jezicci a{font-size:.875rem}.krugovi{width:76px;height:76px}}
+@media(max-width:359px){.tri .oznaka{font-size:.6875rem;letter-spacing:.01em}.dionica{padding-left:16px;column-gap:6px}.dionica label{gap:3px}.jezicci a{font-size:.875rem}.krugovi{width:76px;height:76px}}
