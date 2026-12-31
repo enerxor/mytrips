@@ -44,9 +44,15 @@
   let ime = new URLSearchParams(location.search).get('tema')
   if (!TEME[ime]) try { ime = localStorage.izgled } catch {}
   if (!TEME[ime]) ime = 'sumrak'
-  const t = window.TEMA = TEME[ime], r = document.documentElement
-  for (const k of ['main', 'accent', 'naAccent', 'nadnaslov', 'light', 'bg', 'nebo', 'panel', 'text', 'muted', 'dobro', 'greska', 'naDobro', 'zvijezde', 'sjena', 'rub', 'polje', 'staklo']) r.style.setProperty('--' + k, t[k])
-  r.style.colorScheme = t.scheme
-  r.dataset.pismo = t.pismo
-  document.querySelector('meta[name=theme-color]').content = t.bg
+  window.TEMA = {}
+  window.postaviTemu = ime => {
+    const t = TEME[ime], r = document.documentElement
+    for (const k in TEMA) delete TEMA[k]
+    Object.assign(TEMA, t)
+    for (const k of ['main', 'accent', 'naAccent', 'nadnaslov', 'light', 'bg', 'nebo', 'panel', 'text', 'muted', 'dobro', 'greska', 'naDobro', 'zvijezde', 'sjena', 'rub', 'polje', 'staklo']) r.style.setProperty('--' + k, t[k])
+    r.style.colorScheme = t.scheme
+    r.dataset.pismo = t.pismo
+    document.querySelector('meta[name=theme-color]').content = t.bg
+  }
+  postaviTemu(ime)
 }

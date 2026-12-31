@@ -23,6 +23,9 @@ Repozitorij je javan i GitHub Pages poslužuje sve iz njega: nikad ne spremaj kl
 
 ## Probna verzija s animacijama: `temp2/`
 
-Kopija glavne stranice s `pokreti.js` (deset sitnih animacija po Reneovu videu), na mytrips.cekistudio.com/temp2/. Glavna stranica ostaje ista dok vlasnik ne potvrdi.
+Kopija glavne stranice s `pokreti.js`, na mytrips.cekistudio.com/temp2/. Glavna stranica ostaje ista dok vlasnik ne potvrdi.
 - Vlastiti zapis `mytrips.temp2` (prvi put kopira `mytrips`), `PROBA = true` u `temp2/racun.js` gasi račun.
-- Selidba: prebaci `pokreti.js`, dio stila od "pokreti" do kraja, promjene u `app.js` i `index.html` (`#rub`, `.lupa`, `#cip`). Ne prenosi zapis `mytrips.temp2`, `PROBA` ni putanje `../`; blok "jednokratno" u glavnom `app.js` zadrži.
+- Pravila za animacije: samo `transform` i `opacity`, bez `filter: blur`, bez slova po slovo; novo stanje je već nacrtano ispod, a ukras se na kraju makne. Prva verzija je na mobitelu treperila (CSS prijelaz boje na novom gumbu pokazao je oba natpisa). Sjaj oko ekrana vlasnik ne želi.
+- `crtajKarticu(true)` za isto mjesto zadržava sliku, opis i znamenitosti, a `data-f` označava dijelove koji otklize na novo mjesto.
+- Tema se mijenja bez ponovnog učitavanja: `postaviTemu()` u `teme.js`, a boje karte iz `stil()`.
+- Selidba: prebaci `pokreti.js`, `teme.js`, dio stila od "pokreti" do kraja, promjene u `app.js` i `index.html` (`.lupa`, `#cip`). Ne prenosi zapis `mytrips.temp2`, `PROBA` ni putanje `../`; blok "jednokratno" u glavnom `app.js` zadrži.
