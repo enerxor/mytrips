@@ -14,7 +14,6 @@ const MEKO = opruga(.86, 8.5, 'cubic-bezier(.2,.8,.2,1)'), ZIVO = opruga(.5, 13,
 const VAN = 'cubic-bezier(.4,0,1,1)'
 
 const sredina = r => [r.left + r.width / 2, r.top + r.height / 2]
-export const kuc = () => { try { navigator.vibrate?.(9) } catch {} }   // lagan dodir na mobitelima koji to imaju
 
 // iznad svega, i iznad otvorenog dijaloga
 function gore(el) {
@@ -86,7 +85,6 @@ export async function odleti(od, cilj, ikona) {
     {transform: `translateY(${y1}px) scale(.55)`}], o)
   await let_.finished.catch(() => {})
   e.remove()
-  kuc()
   odskoci(cilj)
 }
 export const odskoci = el => el?.animate([{transform: 'scale(.8)'}, {transform: 'none'}], {duration: 640, easing: ZIVO})

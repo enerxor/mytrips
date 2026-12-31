@@ -1,64 +1,8 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mytrips | Your travel map</title>
-<meta name="description" content="Mark the countries, cities and peaks you have visited and watch your world map fill up.">
-<meta name="theme-color" content="#16243a">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23361968'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z' fill='%23c4b5f0'/%3E%3Ccircle cx='16' cy='13' r='2.6' fill='%23361968'/%3E%3C/svg%3E">
-<link rel="modulepreload" href="../vendor/maplibre-gl.mjs">
-<link rel="stylesheet" href="../vendor/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202">
-<script src="teme.js?v=202"></script>
-</head>
-<body>
-<div class="zvijezde" aria-hidden="true"></div>
-<div class="sjaj" aria-hidden="true"></div>
-<div id="karta"></div>
-
-<header>
-  <a class="brand" href="#">Mytrips</a>
-  <div class="gumbi"><button class="krug staklo" data-a="jezik" id="jezik" aria-label="Hrvatski">HR</button>
-  <button class="krug staklo" data-a="tema" id="tema"></button>
-  <button class="krug staklo" id="racun" aria-label="Sign in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></svg></button>
-  <button class="krug staklo" data-a="trazi" aria-label="Search places"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></div>
-</header>
-
-<main class="list staklo" id="list" tabindex="-1">
-  <button class="rucka" data-a="visina" aria-label="Collapse or expand the card"><i></i></button>
-  <div id="sadrzaj"></div>
-</main>
-
-<dialog id="trazilica" class="staklo" aria-label="Search places">
-  <form method="dialog">
-    <svg class="lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-    <input id="upit" type="search" placeholder="City, peak or country" autocomplete="off" enterkeyhint="search" aria-label="City, peak or country">
-    <button class="krug" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-  </form>
-  <p id="cip" hidden></p>
-  <ul id="nadeno" class="popis"></ul>
-</dialog>
-
-<dialog id="racunProzor" class="staklo" aria-label="Account">
-  <button class="krug" data-zatvori aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-  <div id="racunSadrzaj"></div>
-</dialog>
-
-<dialog id="biraj" class="staklo nizak" aria-label="Add to a trip">
-  <button class="krug" data-zatvori aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-  <h2></h2>
-  <ul class="popis putovanja"></ul>
-</dialog>
-
-<dialog id="slikaProzor" class="staklo nizak" aria-label="Picture of your map">
-  <button class="krug" data-zatvori aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-  <div></div>
-</dialog>
-
-<p id="poruka" role="status"></p>
-<noscript>The map needs JavaScript.</noscript>
-<script type="module" src="app.js?v=202"></script>
-</body>
+<title>Mytrips</title>
+<script>location.replace('/' + location.hash)</script>
+<p><a href="/">Mytrips</a></p>
 </html>

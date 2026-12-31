@@ -19,13 +19,8 @@ Repozitorij je javan i GitHub Pages poslužuje sve iz njega: nikad ne spremaj kl
 - Dizajn: boje iz `teme.js`, accent samo za glavni gumb, sitni nadnaslov i posjećena mjesta. Naslovi Caslon (ljubičasta: Palatino/Pagella) s kurzivom, ostalo Inter. Dodirne površine barem 44 px.
 - `vlak.js`: ruta vlakom po `data/mreza.json` (izrađuje `izvor/mreza.py`); poslije promjene `node vlak.test.mjs`. `slika.js`: slika karte ili putovanja za dijeljenje. `data/domaca.json` (`izvor/domaca.py`): domaća imena gradova za tražilicu. `data/kontinenti.json`: države po kontinentima.
 - Putovanje je oznaka `p…` s poljem `stanice`; `kako` je način dolaska na stanicu (vlak, auto, avion, brod). Znamenitost je `g8` i 11 znamenki (broj članka na Wikipediji).
-- `temp/` samo preusmjerava na glavnu adresu. `app.js` jednom preuzme oznake s bivše probne stranice (`mytrips.temp`).
-
-## Probna verzija s animacijama: `temp2/`
-
-Kopija glavne stranice s `pokreti.js`, na mytrips.cekistudio.com/temp2/. Glavna stranica ostaje ista dok vlasnik ne potvrdi.
-- Vlastiti zapis `mytrips.temp2` (prvi put kopira `mytrips`), `PROBA = true` u `temp2/racun.js` gasi račun.
-- Pravila za animacije: samo `transform` i `opacity`, bez `filter: blur`, bez slova po slovo; novo stanje je već nacrtano ispod, a ukras se na kraju makne. Prva verzija je na mobitelu treperila (CSS prijelaz boje na novom gumbu pokazao je oba natpisa). Sjaj oko ekrana vlasnik ne želi.
+- `temp/` i `temp2/` samo preusmjeravaju na glavnu adresu. `app.js` jednom preuzme oznake s bivše probne stranice (`mytrips.temp`); `mytrips.temp2` je bila igra i ne prenosi se.
+- `pokreti.js`: animacije. Samo `transform` i `opacity`, bez `filter: blur`, bez slova po slovo; novo stanje je već nacrtano ispod, a ukras se na kraju makne. Prva verzija je na mobitelu treperila (CSS prijelaz boje na novom gumbu pokazao je oba natpisa). Vlasnik ne želi sjaj oko ekrana ni ikakav zvuk.
 - `crtajKarticu(true)` za isto mjesto zadržava sliku, opis i znamenitosti, a `data-f` označava dijelove koji otklize na novo mjesto.
-- Tema se mijenja bez ponovnog učitavanja: `postaviTemu()` u `teme.js`, a boje karte iz `stil()`.
-- Selidba: prebaci `pokreti.js`, `teme.js`, dio stila od "pokreti" do kraja, promjene u `app.js` i `index.html` (`.lupa`, `#cip`). Ne prenosi zapis `mytrips.temp2`, `PROBA` ni putanje `../`; blok "jednokratno" u glavnom `app.js` zadrži.
+- Tema se mijenja bez ponovnog učitavanja: `postaviTemu()` u `teme.js`, a boje karte iz `stil()` u `app.js`.
+- Kad mijenjaš `pokreti.js`, povećaj `?v=` u `app.js`.

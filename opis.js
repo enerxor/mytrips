@@ -1,5 +1,5 @@
 // Opće informacije i tuđi dojmovi o mjestu: Wikipedija, Wikivoyage i Mangrove. Učitava se tek kad se mjesto otvori.
-import {t, J} from './jezik.js?v=106'
+import {t, J} from './jezik.js?v=203'
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`)
 const isto = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')

@@ -197,7 +197,6 @@ noscript{position:fixed;inset:40% 20px auto;text-align:center}
 .krugovi{width:92px;height:92px;stroke-width:6}
 .krugovi circle{stroke:color-mix(in srgb,var(--light) 16%,transparent)}
 .krugovi .puno{stroke:var(--accent);transform:rotate(-90deg);transform-origin:50% 50%;animation:krug 1.4s .15s var(--klizi) backwards}
-.krugovi text{font:400 24px var(--serif);fill:var(--text);stroke:none;text-anchor:middle;font-variant-numeric:lining-nums}
 @keyframes krug{from{stroke-dashoffset:var(--o)}}
 .mirno .krugovi .puno{animation:none}
 
@@ -267,3 +266,81 @@ noscript{position:fixed;inset:40% 20px auto;text-align:center}
 #slikaProzor{padding:14px}#slikaProzor img{display:block;margin:auto;max-width:100%;max-height:calc(100dvh - 130px);border-radius:18px}#slikaProzor .krug{background:color-mix(in srgb,var(--panel) 80%,transparent);right:22px;top:22px}
 @media(min-width:900px) and (hover:hover){.jezicci a:hover,.stanica button:hover{color:var(--text)}.rekordi a:hover{border-color:var(--light)}.traka{scrollbar-width:thin;scrollbar-color:var(--main) transparent}}
 @media(max-width:359px){.tri .oznaka{font-size:.6875rem;letter-spacing:.01em}.dionica{padding-left:16px;column-gap:6px}.dionica label{gap:3px}.jezicci a{font-size:.875rem}.krugovi{width:76px;height:76px}}
+
+/* ---------- pokreti (pokreti.js) ---------- */
+.samo-citac{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.brojka{font-variant-numeric:lining-nums tabular-nums;font-kerning:none}
+.znam{display:inline-grid;clip-path:inset(0)}.znam i{grid-area:1/1;font-style:normal}
+.kolo{position:relative;flex:none;display:grid}.kolo b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 1.75rem/1.3 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+
+/* na dodirnim ekranima staklo je puna boja: zamućenje iznad žive karte usporava svaki pokret */
+@media(hover:none){.staklo{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--panel) 95%,transparent)}}
+
+/* isto mjesto se samo dopuni; slika se ne pojavljuje ispočetka */
+.mirno .heroj .slika{animation:none}
+#sadrzaj>.tri,#sadrzaj>.cipovi,#sadrzaj>.rekordi{animation:none}
+/* pregled, države, putovanja: sadržaj ulazi sa strane na koju ideš, a traka s karticama stoji */
+#sadrzaj.sklizni>*{animation:izStrane .42s var(--klizi) both}
+#sadrzaj>.jezicci{animation:none}#sadrzaj.sklizni>.jezicci{animation:pomak .42s var(--klizi)}
+#sadrzaj.sklizni>.eyebrow,#sadrzaj.sklizni>h1,#sadrzaj.sklizni>.pregled{animation:pojava .3s both}
+@keyframes pomak{from{transform:translateY(var(--dy,0px))}}
+@keyframes izStrane{from{opacity:0;transform:translate(calc(var(--smjer)*36px),var(--dy,0px))}}
+
+/* kvačica: krug se ispuni iz sredine, kvačica se nacrta, prsten ode prema van */
+.kv i{position:relative;transition:border-color .2s}
+.kv i::before,.kv i::after{content:"";position:absolute;inset:-1.6px;border-radius:50%;pointer-events:none}
+.kv i::before{background:var(--dobro);transform:scale(0);transition:transform .22s var(--klizi)}
+.kv[aria-pressed=true] i{background:none}.kv[aria-pressed=true] i::before{transform:none}
+.kv svg{position:relative;z-index:1}
+.kv.crta i::before{animation:naraste .5s cubic-bezier(.3,1.7,.5,1) both}
+.kv.crta i::after{border:2px solid var(--dobro);animation:prsten .6s .08s ease-out both}
+.kv.crta svg{transition:none}.kv.crta path{stroke-dasharray:24;animation:crtaj .28s .14s ease-out both}
+@keyframes naraste{from{transform:scale(0)}}
+@keyframes prsten{from{transform:none;opacity:.9}to{transform:scale(1.9);opacity:0}}
+
+/* glavni gumb dok se mijenja: cijelo lice leži preko gotovog gumba i na kraju izblijedi */
+.cta{position:relative}
+.cta .lice{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--accent);color:var(--naAccent);pointer-events:none}
+.lice.da{background:linear-gradient(color-mix(in srgb,var(--dobro) 16%,transparent) 0 0) var(--panel);color:var(--dobro)}
+.lice>i{position:absolute;border-radius:50%;background:var(--accent)}.lice>i.da{background:var(--dobro)}
+.lice>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px}
+.lice>.novi{color:var(--naAccent)}.lice>.novi.da{color:var(--naDobro)}
+.lice>span:not(.novi) path{animation:none!important}
+.lice>.novi.da path{stroke-dasharray:24;animation:crtaj .34s .3s ease-out both!important}
+
+/* stanica koja se pomiče gore */
+.podignut{position:relative;z-index:2;background:var(--panel)}
+
+/* let mjesta i slike */
+.leti,.let-slike{position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none}
+.leti>div{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--naAccent);box-shadow:0 8px 24px var(--sjena)}
+.let-slike img{display:block;width:100%;height:100%;border-radius:18px}
+
+/* val na karti */
+.val{width:0;height:0;pointer-events:none}
+.val>*{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:5px solid var(--accent);animation:val 1.2s .12s cubic-bezier(.1,.6,.3,1) both}
+.val>:nth-child(2){animation-delay:.34s}
+.val>b{border:0;background:var(--accent);animation:bljesak .7s ease-out both}
+.val.velik{scale:1.9}
+@keyframes val{from{transform:scale(.08);opacity:1}55%{opacity:.8}to{transform:none;opacity:0}}
+@keyframes bljesak{from{transform:scale(0);opacity:.8}to{transform:scale(.6);opacity:0}}
+
+/* promjena teme */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.mirne-boje *,.mirne-boje ::before,.mirne-boje ::after{transition:none!important}
+
+/* klizač kartica */
+.jezicci{position:relative}
+.jezicci::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);border-radius:999px;background:color-mix(in srgb,var(--main) 40%,transparent);transform:translateX(calc(var(--i)*100%))}
+.jezicci a{position:relative}.jezicci [aria-current]{background:none}
+.izbor::before{transition:none}
+
+/* traka za pretragu */
+#trazilica[open]{animation:none}
+#trazilica form{position:relative}
+.lupa{position:absolute;z-index:1;left:15px;top:13px;color:var(--muted);pointer-events:none}
+#trazilica input{padding-left:46px}
+#cip{display:flex;align-items:center;gap:10px;margin:10px 8px 0;min-width:0}#cip[hidden]{display:none}
+#cip b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cip>i{flex:none;min-width:28px;height:28px;padding:0 6px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:var(--naAccent);font-style:normal;font-weight:650;font-size:.8125rem}
+dialog::backdrop{animation:pojava .25s}
