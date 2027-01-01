@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.cekistudio.mytrips",
+    "sha256_cert_fingerprints": ["7A:0F:BB:6B:D7:2E:81:7E:05:01:68:F8:CD:64:9A:37:E7:68:71:5C:62:EF:C6:C7:7C:4D:9E:2E:BD:E9:28:D2"]
+  }
+}]

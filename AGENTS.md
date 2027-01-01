@@ -24,3 +24,4 @@ Repozitorij je javan i GitHub Pages poslužuje sve iz njega: nikad ne spremaj kl
 - `crtajKarticu(true)` za isto mjesto zadržava sliku, opis i znamenitosti, a `data-f` označava dijelove koji otklize na novo mjesto.
 - Tema se mijenja bez ponovnog učitavanja: `postaviTemu()` u `teme.js`, a boje karte iz `stil()` u `app.js`.
 - Kad mijenjaš `pokreti.js`, povećaj `?v=` u `app.js`.
+- `.well-known/assetlinks.json`: potvrda da Android aplikacija MyTrips (`com.cekistudio.mytrips`) pripada ovoj adresi. Aplikacija otvara ovu stranicu preko cijelog zaslona, pa svaka promjena stranice odmah vrijedi i u njoj. Bez ove datoteke na vrhu se pojavi traka s adresom.
